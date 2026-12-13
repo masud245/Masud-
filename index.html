@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StudyNest – ফোকাস স্টাডি টাইমার</title>
+<meta name="description" content="StudyNest: টাইমার, স্টপওয়াচ, স্টাডি চার্ট, চ্যালেঞ্জ ও বন্ধুদের সাথে একসাথে পড়ার ফোকাস অ্যাপ।">
+<meta name="theme-color" content="#ffe94d">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ffd93d'/%3E%3Cpath d='M14 40c0-14 8-22 18-22s18 8 18 22c0 8-8 14-18 14S14 48 14 40z' fill='%239b6b43'/%3E%3Cpath d='M20 42c0-8 5-13 12-13s12 5 12 13c0 6-5 10-12 10s-12-4-12-10z' fill='%23f6e2bd'/%3E%3Cpath d='M16 22l6 6-9 2zM48 22l-6 6 9 2z' fill='%239b6b43'/%3E%3Ccircle cx='25' cy='31' r='7' fill='%23fff'/%3E%3Ccircle cx='39' cy='31' r='7' fill='%23fff'/%3E%3Ccircle cx='26' cy='32' r='3.4' fill='%231f2937'/%3E%3Ccircle cx='38' cy='32' r='3.4' fill='%231f2937'/%3E%3Cpath d='M29.5 37h5l-2.5 4z' fill='%23f59e0b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbfbfe; --card:#fff; --txt:#1b1d22; --mut:#6b7280; --line:#e6e8ee; --acc:#2d9cf0; --yel:#ffe94d; --blue:#86d6ff;
+  --shadow:0 2px 10px rgba(30,40,80,.08); --chip:#eef1f6; --grass:#9ed36a;
+}
+:root[data-theme="dark"]{
+  --bg:#12141a; --card:#1c1f27; --txt:#eef0f5; --mut:#9aa3b2; --line:#2c3039; --acc:#5bb8ff; --chip:#272b35;
+  --shadow:0 2px 10px rgba(0,0,0,.4); --grass:#5f9a3a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:'Nunito','Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;background:#e9ecf3;color:var(--txt);}
+:root[data-theme="dark"] body{background:#0a0b0f}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+input,select,textarea{font:inherit;color:inherit}
+svg{display:block}
+#app{position:relative;max-width:480px;margin:0 auto;height:100dvh;background:var(--bg);overflow:hidden;
+  background-image:radial-gradient(circle at 1px 1px,rgba(120,130,160,.10) 1px,transparent 0);background-size:22px 22px;
+  box-shadow:0 0 40px rgba(20,30,60,.15)}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 16px 24px;-webkit-overflow-scrolling:touch}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.title{font-size:26px;font-weight:800;margin:0}
+.pageHead{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 16px 8px}
+.pageHead h1{margin:0;font-size:26px;font-weight:800}
+.icoBtn{width:36px;height:36px;border:2px solid var(--txt);border-radius:10px;display:grid;place-items:center;background:var(--card)}
+.icoBtn svg{width:20px;height:20px}
+.ghostIco{width:38px;height:38px;border-radius:50%;display:grid;place-items:center}
+.row{display:flex;align-items:center}
+.btn{display:block;width:100%;padding:14px 18px;border-radius:14px;font-weight:800;font-size:17px;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.12);transition:transform .08s}
+.btn:active{transform:scale(.97)}
+.btn.y{background:var(--yel);color:#1b1d22}.btn.b{background:var(--blue);color:#0b2b3d}
+.btn.w{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.btn.g{background:var(--chip);box-shadow:none}
+.btn.r{background:#fee2e2;color:#b91c1c;box-shadow:none}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:14px}
+.mut{color:var(--mut)}
+.small{font-size:13px}
+.links{display:flex;justify-content:center;gap:14px;color:var(--mut);font-size:14px;padding:6px 0 calc(14px + env(safe-area-inset-bottom))}
+.links button{color:var(--mut)}
+.pad{padding:0 24px}
+.dots{display:flex;gap:7px;justify-content:center;margin:12px 0}
+.dots i{width:7px;height:7px;border-radius:50%;background:#cfd4de}.dots i.on{background:var(--acc)}
+/* inputs */
+.inp{width:100%;padding:13px 14px;border:2px solid var(--txt);border-radius:14px;background:var(--card);font-size:18px;outline:none}
+.inp:focus{border-color:var(--acc)}
+.sm{font-size:16px;padding:10px 12px;border-width:1.5px;border-color:var(--line)}
+/* avatar editor */
+.avBox{border:3px solid var(--txt);border-radius:16px;background:var(--card);height:150px;display:grid;place-items:center;margin:4px 0 12px}
+.grid6{display:grid;grid-template-columns:repeat(6,1fr);gap:12px 8px;justify-items:center;margin:10px 0 18px}
+.num{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:17px}
+.num.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.skins{display:flex;gap:10px;justify-content:center;margin:6px 0 14px}
+.skins button{width:34px;height:34px;border-radius:50%;border:3px solid transparent}.skins button.on{border-color:var(--acc)}
+.secH{text-align:center;font-weight:700;border-bottom:1px solid var(--line);padding-bottom:6px;margin-top:6px}
+.stickyBtn{position:sticky;bottom:0;padding:10px 24px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
+/* tab bar */
+.tabbar{display:flex;border-top:1px solid var(--line);background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar button{flex:1;display:grid;place-items:center;height:58px;position:relative;color:#7b8394}
+.tabbar button svg{width:28px;height:28px}
+.tabbar button.on{color:var(--acc)}
+.tabbar button.on::after{content:'';position:absolute;bottom:6px;width:30px;height:3px;border-radius:3px;background:var(--acc)}
+/* timer list */
+.tRow{display:flex;align-items:center;background:var(--card);border-radius:12px;box-shadow:var(--shadow);margin:0 0 12px;overflow:hidden;height:48px;text-align:left}
+.tRow .sq{width:46px;height:100%;display:grid;place-items:center;color:#fff;font-weight:800;letter-spacing:1px;font-size:18px}
+.tRow .nm{flex:1;text-align:center;font-size:17px;padding-right:46px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;border:2px solid var(--acc);color:var(--acc);background:var(--card);font-size:12px;font-weight:800}
+.tip{display:flex;gap:8px;align-items:center;border:1px solid var(--acc);border-radius:14px;background:var(--card);padding:10px;margin:6px 0;font-style:italic;font-size:13px;color:var(--txt)}
+.tip button{flex:none}
+.fabs{position:absolute;right:16px;bottom:74px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.fab{width:50px;height:50px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;box-shadow:0 4px 12px rgba(45,156,240,.45)}
+.fab.cup{background:var(--card);color:var(--acc);border:2px solid var(--acc);width:44px;height:44px}
+.fab svg{width:26px;height:26px}
+.members{margin-top:8px}
+.members summary{cursor:pointer;font-size:14px;list-style:none;padding:6px 0}
+.members summary::before{content:'▾ ';}
+.stage{position:relative;height:120px;overflow:hidden;border-radius:16px 16px 0 0;margin-top:4px}
+.stage .hill{position:absolute;left:-10%;right:-10%;bottom:-40px;height:90px;border-radius:50%;opacity:.45}
+.stage .who{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:6px;align-items:flex-end;flex-wrap:wrap;padding:0 14px}
+.stage .note{position:absolute;right:10px;top:4px;font-size:12px;color:var(--mut)}
+/* timer screen */
+.tscreen{background:var(--bg);z-index:20}
+.tscreen.re{animation:none}
+.tscreen .hd{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 14px 0}
+.tscreen .hd h2{margin:0;font-size:22px;font-weight:600}
+.dialWrap{width:min(88vw,340px);margin:18px auto 6px;touch-action:none;user-select:none}
+.seg{display:flex;width:min(78%,260px);margin:10px auto;background:var(--chip);border-radius:8px;padding:2px}
+.seg button{flex:1;padding:6px;border-radius:7px;font-size:13px;color:#9aa3b2}
+.seg button.on{background:var(--card);color:var(--txt);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.ctrls{display:flex;justify-content:center;align-items:flex-start;gap:30px;margin:12px 0}
+.ctrls .c{display:grid;justify-items:center;gap:4px;font-size:13px}
+.ctrls .c span.i{width:48px;height:48px;border-radius:50%;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center}
+.ctrls .c.big span.i{width:60px;height:60px}
+.ctrls svg{width:26px;height:26px}
+.bandBottom{margin-top:auto}
+/* home */
+.quote{text-align:center;color:var(--acc);font-size:14px;margin:0 0 10px}
+.prof{display:flex;gap:12px}
+.prof .nm{font-weight:800;font-size:17px}
+.prof .goalLine{border-bottom:1px solid var(--line);height:22px;margin-top:8px;color:var(--mut);font-size:13px;overflow:hidden;white-space:nowrap}
+.smallBtn{border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13px;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.meadow{position:relative;height:96px;margin:10px 0 0}
+.meadow .grass{position:absolute;left:0;right:0;bottom:0;height:14px;background:repeating-linear-gradient(90deg,var(--grass) 0 3px,transparent 3px 6px);border-radius:3px;opacity:.9}
+.bar{height:10px;border-radius:6px;background:var(--chip);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#4cc9f0,#2d9cf0);border-radius:6px}
+.fr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.fr:last-child{border:0}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px;background:#c4c9d4}.dot.on{background:#22c55e}
+.fabSmile{position:absolute;right:16px;bottom:74px}
+/* me */
+.sec{display:flex;align-items:center;justify-content:space-between}
+.todo{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line)}
+.todo:last-child{border:0}
+.chk{width:22px;height:22px;border-radius:7px;border:2px solid var(--acc);display:grid;place-items:center;flex:none;color:#fff}
+.chk.on{background:var(--acc)}
+.dnav{display:flex;align-items:center;justify-content:space-between;font-size:17px;padding:4px 2px}
+.dnav button{width:36px;height:36px;display:grid;place-items:center;font-size:22px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:13px;margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+.logRow{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.logRow:last-child{border:0}
+.chipRow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{padding:7px 12px;border-radius:18px;background:var(--chip);font-size:14px;border:2px solid transparent}
+.chip.on{border-color:var(--acc);color:var(--acc);background:var(--card)}
+/* sheets */
+#sheets{position:absolute;inset:0;z-index:50;pointer-events:none}
+.backdrop{position:absolute;inset:0;background:rgba(10,15,30,.45);pointer-events:auto;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0}}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));pointer-events:auto;animation:up .25s ease}
+.sheet.full{top:0;border-radius:0;max-height:100%}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet h3{margin:0 0 12px;font-size:20px;text-align:center}
+.sheet .grip{width:40px;height:4px;border-radius:2px;background:var(--line);margin:-8px auto 12px}
+.palette{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.palette button{width:34px;height:34px;border-radius:50%;border:3px solid transparent}
+.palette button.on{border-color:var(--txt)}
+.menuItem{display:flex;align-items:center;gap:14px;padding:14px 4px;font-size:17px;width:100%;text-align:left;border-bottom:1px solid var(--line)}
+.menuItem:last-child{border:0}
+.drawer{position:absolute;top:0;bottom:0;right:0;width:74%;max-width:340px;background:#8fd3dc;pointer-events:auto;animation:slideL .25s ease;padding:70px 22px 20px;display:flex;flex-direction:column;color:#06323a;font-weight:700}
+:root[data-theme="dark"] .drawer{background:#1f5a64;color:#e8fbff}
+@keyframes slideL{from{transform:translateX(100%)}}
+.drawer .menuItem{border:0;font-weight:700}
+.drawer .foot{margin-top:auto;display:flex;justify-content:space-between;font-size:12px;opacity:.8}
+.toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:#1f2937;color:#fff;padding:10px 16px;border-radius:22px;font-size:14px;z-index:90;max-width:86%;text-align:center;animation:fade .2s;pointer-events:none}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:14px;row-gap:6px}
+.cal .h{color:var(--mut);font-size:12px}
+.cal button{height:34px;border-radius:0}
+.cal button.inr{background:#cfe8fb;color:#0b3d66}
+:root[data-theme="dark"] .cal button.inr{background:#21415c;color:#d9eeff}
+.cal button.edge{background:var(--acc);color:#fff;border-radius:50%}
+.picker{position:relative;height:150px;overflow-y:auto;scroll-snap-type:y mandatory;text-align:center;border-radius:10px;background:var(--chip)}
+.picker div{height:44px;line-height:44px;scroll-snap-align:center;font-size:20px;color:var(--mut)}
+.picker div.on{background:#cfe8fb;color:var(--txt);font-weight:800;border-radius:8px}
+:root[data-theme="dark"] .picker div.on{background:#21415c}
+.wide{display:flex;gap:10px}.wide>*{flex:1}
+label.f{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.sw{position:relative;width:46px;height:26px;border-radius:13px;background:#cbd1db;flex:none;transition:.2s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--acc)}.sw.on::after{left:23px}
+.setRow{display:flex;align-items:center;justify-content:space-between;padding:12px 2px;border-bottom:1px solid var(--line)}
+.logo{display:grid;justify-items:center;gap:8px}
+.logoName{font-weight:800;font-size:26px;letter-spacing:.5px}
+.spinner{width:38px;height:38px;border-radius:50%;border:4px solid #bfe9f8;border-top-color:var(--acc);animation:spin 1s linear infinite;margin:14px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bob{animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.zz{animation:zz 2.4s ease-in-out infinite}@keyframes zz{50%{transform:translateY(-5px);opacity:.5}}
+@media (min-width:700px){#app{height:min(100dvh,860px);margin-top:calc((100dvh - min(100dvh,860px))/2);border-radius:26px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* =====================================================================
+   StudyNest — পুরো অ্যাপের লজিক (vanilla JS, কোনো লাইব্রেরি লাগে না)
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+/* ---------- ভাষা: L('English','বাংলা') ---------- */
+let LANG = 'bn';
+const L = (en, bn) => (LANG === 'bn' ? bn : en);
+
+/* ---------- স্টেট ---------- */
+const KEY = 'studynest.v1';
+const PALETTE = ['#6cc4f5', '#7de8a5', '#b8f06a', '#ffe94d', '#ff3d8b', '#ff9f43', '#a78bfa', '#f87171', '#2dd4bf', '#94a3b8'];
+const defState = () => ({
+  v: 1, lang: 'bn', dark: false, beep: true, onboarded: false,
+  nick: '', avatar: { skin: 0, glasses: 1, hair: 1 },
+  token: '', userId: '', code: '', email: '', google: false,
+  subjects: [
+    { id: 's1', name: 'ভাষা', color: PALETTE[0] }, { id: 's2', name: 'গণিত', color: PALETTE[1] },
+    { id: 's3', name: 'ইতিহাস', color: PALETTE[2] }, { id: 's4', name: 'বিজ্ঞান', color: PALETTE[3] },
+    { id: 's5', name: 'শিল্পকলা', color: PALETTE[4] }
+  ],
+  logs: [], tasks: [], goals: '', countdowns: [], challenge: null, tips: {}, cloudAt: 0
+});
+let S = defState();
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(defState(), JSON.parse(raw)); } catch (e) {}
+LANG = S.lang || 'bn';
+let cloudTimer = null;
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  if (S.google && S.token) { clearTimeout(cloudTimer); cloudTimer = setTimeout(pushCloud, 4000); }
+}
+function applyTheme() { document.documentElement.dataset.theme = S.dark ? 'dark' : 'light'; document.documentElement.lang = LANG; }
+applyTheme();
+
+/* ---------- তারিখ/সময় ---------- */
+const pad2 = n => String(n).padStart(2, '0');
+const dayKey = d => { d = new Date(d); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
+const todayKey = () => dayKey(Date.now());
+const parseDay = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const weekStart = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); const w = (x.getDay() + 6) % 7; return addDays(x, -w); };
+const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTHS_BN = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+const monthName = m => (LANG === 'bn' ? MONTHS_BN : MONTHS_EN)[m];
+const fmtDur = sec => {
+  sec = Math.round(sec); const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+  if (h > 0) return h + 'h ' + pad2(m) + 'm';
+  if (m > 0) return m + L('min', 'মি');
+  return sec + L('s', 'সে');
+};
+const fmtClock = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60; return (h ? h + ':' + pad2(m) : pad2(m)) + ':' + pad2(s); };
+const hhmm = ms => { const d = new Date(ms); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+
+/* ---------- লগ থেকে হিসাব ---------- */
+const logsOnDay = k => S.logs.filter(l => dayKey(l.start) === k);
+const secOnDay = k => logsOnDay(k).reduce((a, l) => a + l.sec, 0);
+const secBetween = (a, b) => S.logs.filter(l => { const k = dayKey(l.start); return k >= a && k <= b; }).reduce((x, l) => x + l.sec, 0);
+
+/* ---------- আইকন ---------- */
+const IC = {
+  timer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5M12 2.5v3.5"/></svg>',
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 11 12 3.5 20.5 11v9.5h-5.5v-6h-6v6H3.5z"/></svg>',
+  me: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4.3"/><path d="M3.8 21c.8-4.4 4.2-6.4 8.2-6.4s7.4 2 8.2 6.4z"/></svg>',
+  menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  addUser: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10" cy="8.5" r="4"/><path d="M2.8 20c.7-4 3.6-5.8 7.2-5.8M18 9v6M15 12h6"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4.2" height="15" rx="1"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 10 18 19.5 6.5"/></svg>',
+  note: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3v11.3A3.6 3.6 0 1 0 11 17.5V7.5h6V3z"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  cup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 10.8 7.4-4M8.3 13.2l7.4 4"/></svg>',
+  pencil: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.3V21h3.7L18 9.7 14.3 6zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0L15.2 5l3.7 3.7z"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>',
+  g: '<svg viewBox="0 0 48 48" width="20" height="20"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.5 5.8c4.4-4.1 7-10.1 7-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>'
+};
+
+/* ---------- মাসকট ও লোগো (নিজস্ব ডিজাইন) ---------- */
+function owl(state = 'sleep', size = 64) {
+  const eyes = state === 'sleep'
+    ? '<path d="M24 32q4 4 8 0M40 32q4 4 8 0" stroke="#3b2a1a" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+    : '<circle cx="28" cy="31" r="7.5" fill="#fff"/><circle cx="44" cy="31" r="7.5" fill="#fff"/><circle cx="29" cy="32" r="3.6" fill="#1f2937"/><circle cx="43" cy="32" r="3.6" fill="#1f2937"/>';
+  const extra = state === 'sleep' ? '<text class="zz" x="52" y="14" font-size="11" font-weight="800" fill="#6b7280">z</text><text class="zz" x="58" y="7" font-size="8" font-weight="800" fill="#9aa3b2">z</text>'
+    : state === 'read' ? '<path d="M18 58h16v-8l-16-2zM54 58H38v-8l16-2z" fill="#fff" stroke="#2d9cf0" stroke-width="1.6" stroke-linejoin="round"/>' : '';
+  return `<svg width="${size}" height="${size}" viewBox="0 0 72 64" aria-hidden="true">
+  <path d="M10 22l7 8-11 2zM62 22l-7 8 11 2z" fill="#9b6b43"/>
+  <path d="M10 44c0-18 10-30 26-30s26 12 26 30c0 10-10 16-26 16S10 54 10 44z" fill="#a8794e"/>
+  <path d="M20 46c0-9 6-15 16-15s16 6 16 15c0 7-6 11-16 11s-16-4-16-11z" fill="#f6e2bd"/>
+  ${eyes}<path d="M33 37h6l-3 5z" fill="#f59e0b"/>${extra}
+  <path d="M28 60v3M44 60v3" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/></svg>`;
+}
+function logo(size = 140) {
+  return `<div class="logo"><svg width="${size}" height="${size}" viewBox="0 0 120 120" class="bob" aria-label="StudyNest">
+  <rect x="6" y="6" width="108" height="108" rx="28" fill="#ffe94d"/><rect x="6" y="6" width="108" height="108" rx="28" fill="none" stroke="#e2c600" stroke-width="3"/>
+  <path d="M22 70c0-26 16-42 38-42s38 16 38 42c0 18-16 28-38 28S22 88 22 70z" fill="#a8794e"/>
+  <path d="M36 74c0-15 10-24 24-24s24 9 24 24c0 11-10 18-24 18S36 85 36 74z" fill="#f6e2bd"/>
+  <path d="M26 36l12 12-18 4zM94 36 82 48l18 4z" fill="#9b6b43"/>
+  <circle cx="46" cy="54" r="12" fill="#fff"/><circle cx="74" cy="54" r="12" fill="#fff"/><circle cx="48" cy="56" r="6" fill="#1f2937"/><circle cx="72" cy="56" r="6" fill="#1f2937"/><circle cx="50" cy="54" r="2" fill="#fff"/><circle cx="74" cy="54" r="2" fill="#fff"/>
+  <path d="M55 66h10l-5 8z" fill="#f59e0b"/></svg><div class="logoName">StudyNest</div></div>`;
+}
+
+/* ---------- অবতার (SVG, সব নিজে আঁকা) ---------- */
+const SKINS = ['#ffd9b8', '#f5c196', '#e0a074', '#b87a4f', '#8a5a3a'];
+const HAIRC = ['#2b2118', '#5a3a22', '#c98b3c', '#e8c25a', '#b23a2e', '#6b6b78', '#3a5fb0', '#7a3fa0'];
+function avatarSVG(a, size = 72) {
+  a = a || {}; const skin = SKINS[a.skin || 0] || SKINS[0]; const h = (a.hair || 1) - 1; const hc = HAIRC[Math.floor(h / 6) % 8]; const shape = h % 6;
+  const stroke = '#222', sw = 2.2;
+  let back = '', front = '';
+  const cap = `<path d="M26 47Q24 21 50 21Q76 21 74 47Q66 34 50 33Q34 34 26 47Z" fill="${hc}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  if (shape === 0) front = cap;
+  if (shape === 1) front = `<path d="M25 52Q21 19 50 19Q79 19 75 52L73 40Q50 34 27 40Z" fill="${hc}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  if (shape === 2) front = `<path d="M26 47 27 25 36 32 40 16 48 29 55 14 61 29 69 18 71 32 77 27 74 47Q62 34 50 34Q38 34 26 47Z" fill="${hc}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  if (shape === 3) { back = `<path d="M23 50Q20 18 50 18Q80 18 77 50L81 84Q50 92 19 84Z" fill="${hc}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`; front = `<path d="M26 46Q28 26 50 25Q72 26 74 46Q60 36 50 34Q40 36 26 46Z" fill="${hc}"/>`; }
+  if (shape === 4) front = cap + `<circle cx="50" cy="16" r="9" fill="${hc}" stroke="${stroke}" stroke-width="${sw}"/>`;
+  if (shape === 5) front = [[30, 34], [40, 26], [50, 23], [60, 26], [70, 34], [27, 44], [73, 44]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="${hc}" stroke="${stroke}" stroke-width="${sw}"/>`).join('');
+  const g = a.glasses || 1; let gl = '';
+  const fr = `fill="none" stroke="#1f2937" stroke-width="2.2"`;
+  if (g === 2) gl = `<circle cx="39" cy="50" r="8" ${fr}/><circle cx="61" cy="50" r="8" ${fr}/><path d="M47 50h6" ${fr}/>`;
+  if (g === 3) gl = `<rect x="30" y="43" width="16" height="13" rx="2" ${fr}/><rect x="54" y="43" width="16" height="13" rx="2" ${fr}/><path d="M46 49h8" ${fr}/>`;
+  if (g === 4) gl = `<rect x="30" y="43" width="17" height="12" rx="5" fill="#1f2937"/><rect x="53" y="43" width="17" height="12" rx="5" fill="#1f2937"/><path d="M47 47h6" ${fr}/>`;
+  if (g === 5) gl = `<path d="M29 45l17 2v6a6 6 0 0 1-6 5h-5a6 6 0 0 1-6-6zM71 45l-17 2v6a6 6 0 0 0 6 5h5a6 6 0 0 0 6-6z" fill="none" stroke="#c2255c" stroke-width="2.2" stroke-linejoin="round"/>`;
+  if (g === 6) gl = `<path d="M30 49q9-7 17 0M53 49q9-7 17 0" ${fr}/><path d="M47 49h6" ${fr}/>`;
+  if (g === 7) gl = `<circle cx="39" cy="50" r="8" fill="rgba(255,120,150,.25)" stroke="#e11d48" stroke-width="2.4"/><circle cx="61" cy="50" r="8" fill="rgba(255,120,150,.25)" stroke="#e11d48" stroke-width="2.4"/><path d="M47 50h6" stroke="#e11d48" stroke-width="2.4"/>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${back}
+  <path d="M16 100Q18 76 50 74Q82 76 84 100Z" fill="#fff" stroke="${stroke}" stroke-width="${sw}"/>
+  <rect x="43" y="66" width="14" height="12" fill="${skin}" stroke="${stroke}" stroke-width="${sw}"/>
+  <circle cx="26" cy="52" r="4.5" fill="${skin}" stroke="${stroke}" stroke-width="${sw}"/><circle cx="74" cy="52" r="4.5" fill="${skin}" stroke="${stroke}" stroke-width="${sw}"/>
+  <circle cx="50" cy="49" r="24" fill="${skin}" stroke="${stroke}" stroke-width="${sw}"/>
+  ${front}
+  <circle cx="39" cy="50" r="2.4" fill="#222"/><circle cx="61" cy="50" r="2.4" fill="#222"/>
+  <path d="M43 62Q50 68 57 62" stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round"/>${gl}</svg>`;
+}
+
+/* ---------- ছোট UI সাহায্যকারী ---------- */
+const app = $('#app');
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; app.appendChild(t);
+  setTimeout(() => t.remove(), 2400);
+}
+function dots(n, i) { return '<div class="dots">' + Array.from({ length: n }, (_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('') + '</div>'; }
+let sheetsEl = null;
+function openSheet(html, cls = '') {
+  if (!sheetsEl) { sheetsEl = document.createElement('div'); sheetsEl.id = 'sheets'; app.appendChild(sheetsEl); }
+  const wrap = document.createElement('div');
+  wrap.innerHTML = `<div class="backdrop" data-a="closeSheet"></div><div class="sheet ${cls}"><div class="grip"></div>${html}</div>`;
+  while (wrap.firstChild) sheetsEl.appendChild(wrap.firstChild);
+  return sheetsEl.lastElementChild;
+}
+function closeSheet() {
+  if (!sheetsEl) return; const n = sheetsEl.children.length; if (!n) return;
+  sheetsEl.lastElementChild.remove(); if (sheetsEl.lastElementChild && sheetsEl.lastElementChild.classList.contains('backdrop')) sheetsEl.lastElementChild.remove();
+}
+function closeAllSheets() { if (sheetsEl) sheetsEl.innerHTML = ''; }
+function openDrawer(html) {
+  if (!sheetsEl) { sheetsEl = document.createElement('div'); sheetsEl.id = 'sheets'; app.appendChild(sheetsEl); }
+  const w = document.createElement('div'); w.innerHTML = `<div class="backdrop" data-a="closeSheet"></div><div class="drawer">${html}</div>`;
+  while (w.firstChild) sheetsEl.appendChild(w.firstChild);
+}
+function confirmSheet(msg, okLabel, onOk, danger = true) {
+  const el = openSheet(`<h3>${esc(msg)}</h3><div class="wide"><button class="btn g" data-a="closeSheet">${L('Cancel', 'বাতিল')}</button><button class="btn ${danger ? 'r' : 'y'}" id="cfOk">${esc(okLabel)}</button></div>`);
+  $('#cfOk', el).onclick = () => { closeSheet(); onOk(); };
+}
+
+/* ---------- নেটওয়ার্ক ---------- */
+async function api(method, path, body) {
+  const opt = { method, headers: { 'Content-Type': 'application/json' } };
+  if (S.token) opt.headers.Authorization = 'Bearer ' + S.token;
+  if (body) opt.body = JSON.stringify(body);
+  const r = await fetch(path, opt);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.error || r.status); e.status = r.status; throw e; }
+  return j;
+}
+let cfgCache = null;
+async function getConfig() { if (cfgCache) return cfgCache; try { cfgCache = await api('GET', '/api/config'); } catch (e) { cfgCache = { firebase: null }; } return cfgCache; }
+
+async function ensureRegistered(idToken) {
+  if (S.token && !idToken) return true;
+  try {
+    const j = await api('POST', '/api/register', { nick: S.nick, avatar: S.avatar, idToken });
+    S.token = j.token; S.userId = j.user.id; S.code = j.user.code; S.email = j.user.email || S.email;
+    if (idToken) S.google = true;
+    save(); return j;
+  } catch (e) { return false; }
+}
+async function pushProfile() { if (!S.token) return; try { await api('POST', '/api/profile', { nick: S.nick, avatar: S.avatar }); } catch (e) { if (e.status === 401) { S.token = ''; save(); ensureRegistered(); } } }
+async function pushCloud() {
+  if (!S.google || !S.token) return;
+  const copy = JSON.parse(JSON.stringify(S)); delete copy.token; delete copy.userId; delete copy.code;
+  try { const j = await api('PUT', '/api/state', { state: copy }); S.cloudAt = j.at; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} } catch (e) {}
+}
+
+/* ---------- Google সাইন-ইন (Firebase) ---------- */
+async function googleSignIn() {
+  const cfg = await getConfig();
+  if (!cfg.firebase) {
+    openSheet(`<h3>${L('Google sign-in is not set up yet', 'Google সাইন-ইন এখনো চালু হয়নি')}</h3>
+      <p class="mut" style="line-height:1.6">${L('The site owner needs to add the Firebase config in server.js. Until then, tap "Skip for now" — every feature works without signing in.', 'সাইটের মালিককে server.js ফাইলে Firebase কনফিগ বসাতে হবে। ততক্ষণ "Skip for now" চাপুন — সাইন-ইন ছাড়াই সব ফিচার কাজ করবে।')}</p>
+      <button class="btn y" data-a="closeSheet">${L('OK', 'ঠিক আছে')}</button>`);
+    return;
+  }
+  try {
+    $$('.gbtn').forEach(b => b.disabled = true);
+    const V = '10.12.2';
+    const appM = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+    const authM = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+    const fb = appM.getApps().length ? appM.getApp() : appM.initializeApp(cfg.firebase);
+    const auth = authM.getAuth(fb);
+    const res = await authM.signInWithPopup(auth, new authM.GoogleAuthProvider());
+    const idToken = await res.user.getIdToken();
+    S.token = ''; // নতুন টোকেন নিতে
+    if (!S.nick && res.user.displayName) S.nick = res.user.displayName.slice(0, 15);
+    const j = await ensureRegistered(idToken);
+    if (!j) throw new Error('server');
+    if (j.existing) { /* আগের অ্যাকাউন্ট ফিরে পাওয়া */
+      const restore = () => {
+        if (j.state) { const keep = { token: S.token, userId: S.userId, code: S.code, google: true, email: S.email }; S = Object.assign(defState(), j.state, keep); }
+        S.nick = j.user.nick; S.avatar = j.user.avatar; S.onboarded = true; LANG = S.lang; applyTheme(); save();
+        toast(L('Welcome back!', 'স্বাগতম, আবার দেখা হলো!')); closeAllSheets(); go({ screen: 'main', tab: 'timer' });
+      };
+      if (!S.onboarded || !S.logs.length) { restore(); return; }
+      const el = openSheet(`<h3>${L('Account found', 'অ্যাকাউন্ট পাওয়া গেছে')}</h3><p class="mut" style="line-height:1.6">${L('Restore the cloud data (replaces data on this device) or keep this device\'s data and back it up to this account?', 'ক্লাউডের ডেটা ফিরিয়ে আনবেন (এই ডিভাইসের ডেটা বদলে যাবে), নাকি এই ডিভাইসের ডেটা রেখে অ্যাকাউন্টে ব্যাকআপ করবেন?')}</p><div class="wide"><button class="btn g" id="gKeep">${L('Keep this device', 'এটাই রাখুন')}</button><button class="btn y" id="gRest">${L('Restore cloud', 'ক্লাউড থেকে আনুন')}</button></div>`);
+      $('#gRest', el).onclick = restore;
+      $('#gKeep', el).onclick = () => { S.google = true; save(); pushProfile(); pushCloud(); closeAllSheets(); toast(L('Backed up', 'ব্যাকআপ হয়েছে')); render(); };
+      return;
+    }
+    if (S.onboarded) { S.google = true; save(); pushCloud(); closeAllSheets(); toast(L('Signed in: ', 'সাইন-ইন হয়েছে: ') + S.email); render(); return; }
+    toast(L('Signed in as ', 'সাইন-ইন হয়েছে: ') + (S.email || res.user.email)); go({ screen: 'nick' });
+  } catch (e) {
+    console.warn(e); toast(L('Sign-in failed. Please try again.', 'সাইন-ইন হয়নি, আবার চেষ্টা করুন।'));
+    $$('.gbtn').forEach(b => b.disabled = false);
+  }
+}
+
+/* =====================================================================
+   নেভিগেশন
+   ===================================================================== */
+let V = { screen: 'splash', tab: 'timer' };
+let T = null; /* চলমান টাইমার */
+const ST = { dayOff: 0, monthOff: 0, yearOff: 0, weekOff: 0, chartTab: 'month', todoDone: false, todoOpen: true };
+function go(v) { V = Object.assign({}, V, v); render(); }
+
+function render() {
+  if (V.screen === 'splash') app.innerHTML = `<div class="screen center">${logo(150)}</div>`;
+  else if (V.screen === 'welcome') app.innerHTML = vWelcome();
+  else if (V.screen === 'signin') app.innerHTML = vSignin();
+  else if (V.screen === 'nick') app.innerHTML = vNick();
+  else if (V.screen === 'avatar') { app.innerHTML = vAvatar(); }
+  else if (V.screen === 'ready') app.innerHTML = vReady();
+  else if (V.screen === 'main') { app.innerHTML = vMain(); afterMain(); }
+  sheetsEl = null;
+  if (T && V.screen === 'main') mountTimerScreen();
+}
+
+/* ---------- ওয়েলকাম ---------- */
+function vWelcome() {
+  return `<div class="screen"><div class="scroll center" style="justify-content:center;padding-top:30px">
+   ${logo(150)}
+   <p style="margin:26px 14px 8px;line-height:1.6">${L('StudyNest is a focus app to enjoy studying.', 'StudyNest এমন একটি ফোকাস অ্যাপ, যা পড়াশোনাকে উপভোগ্য করে তোলে।')}</p>
+   <p style="margin:6px 14px 0;line-height:1.6">${L('If you have a hard time finding the motivation to study, or if you feel anxious about studying alone, this is the app for you.', 'পড়তে মন না বসলে, বা একা পড়তে গিয়ে দুশ্চিন্তা হলে — এই অ্যাপটি আপনার জন্যই।')}</p>
+   </div>
+   <div class="pad" style="display:grid;gap:14px"><button class="btn y" data-a="newAcc">${L('Create new account', 'নতুন অ্যাকাউন্ট খুলুন')}</button>
+   <button class="btn b" data-a="haveAcc">${L('If you have an account', 'আগে থেকে অ্যাকাউন্ট থাকলে')}</button></div>
+   <div class="links"><button data-a="legal" data-k="privacy">${L('Privacy policy', 'প্রাইভেসি পলিসি')}</button>|<button data-a="legal" data-k="terms">${L('Terms of Use', 'ব্যবহারের শর্ত')}</button></div></div>`;
+}
+function peopleArt() {
+  return `<svg width="190" height="150" viewBox="0 0 190 150" aria-hidden="true"><g stroke="#1f2937" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <circle cx="45" cy="32" r="11" fill="#ffd9b8"/><circle cx="95" cy="28" r="11" fill="#f5c196"/><circle cx="145" cy="32" r="11" fill="#e0a074"/>
+  <path d="M45 46l-6 40-8 46M45 46l8 40 6 46M45 62l30-12M95 42l-4 44-8 46M95 42l6 44 8 46M95 56l-20-6M95 56l30 6M145 46l-6 40-8 46M145 46l8 40 6 46M145 62l-20-6" /></g>
+  <path d="M35 50h20l4 36H31z" fill="#2fd6e6" stroke="#1f2937" stroke-width="3" stroke-linejoin="round"/><path d="M85 44h20l4 40H81z" fill="#1fd0e0" stroke="#1f2937" stroke-width="3" stroke-linejoin="round"/><path d="M135 50h20l4 36h-28z" fill="#2fd6e6" stroke="#1f2937" stroke-width="3" stroke-linejoin="round"/></svg>`;
+}
+function vSignin() {
+  const login = V.mode === 'login';
+  return `<div class="screen"><div class="pageHead" style="justify-content:center"><div style="font-size:19px">${L('Sign-in', 'সাইন-ইন')}</div></div>
+  <div class="scroll center" style="justify-content:center">${peopleArt()}
+   <p style="text-align:left;margin:24px 8px 18px;line-height:1.6;align-self:stretch">${login ? L('Sign in with the Google account you used before to restore your data and friends.', 'আগে যে Google অ্যাকাউন্ট দিয়েছিলেন সেটি দিয়ে সাইন-ইন করলে আপনার ডেটা ও বন্ধুরা ফিরে আসবে।') : L('Once you sign in and verify your account, your data is backed up and you can connect with your friends.', 'সাইন-ইন করলে আপনার ডেটা ব্যাকআপ থাকবে এবং বন্ধুদের সাথে যুক্ত হতে পারবেন।')}</p>
+   <button class="btn w gbtn" data-a="google" style="display:flex;gap:10px;justify-content:center;align-items:center;font-weight:600">${IC.g} ${L('Sign in with Google', 'Google দিয়ে সাইন-ইন')}</button>
+   <button class="btn g" data-a="skip" style="margin-top:12px;font-weight:600">${login ? L('Restore from a backup file', 'ব্যাকআপ ফাইল থেকে ফিরিয়ে আনুন') : L('Skip for now', 'এখন থাক')}</button>
+   ${login ? `<button class="btn g" data-a="back" style="margin-top:10px;font-weight:600">${L('Back', 'পেছনে')}</button>` : ''}
+  </div><div class="pad" style="height:20px"></div></div>`;
+}
+function vNick() {
+  return `<div class="screen"><div class="pageHead" style="justify-content:center"><div style="font-size:19px">${L('Your nickname', 'আপনার ডাকনাম')}</div></div>
+  <div class="scroll"><div style="margin-top:8px;position:relative"><input id="nickIn" class="inp" maxlength="15" value="${esc(S.nick)}" autocomplete="off" autofocus>
+  <div class="small mut" style="text-align:right;margin:4px 6px 0" id="nickCt">${[...S.nick].length}/15</div></div>
+  <p class="mut small" style="margin:4px 8px;line-height:1.6">${L('Please enter your nickname to use with this app. You can change it later.', 'অ্যাপে ব্যবহারের জন্য একটি ডাকনাম লিখুন। পরে বদলাতে পারবেন।')}</p></div>
+  <div class="pad">${dots(4, 1)}<button class="btn y" id="nickNext" data-a="nickNext" ${S.nick.trim() ? '' : 'disabled'}>${L('Next', 'পরবর্তী')}</button></div><div style="height:calc(16px + env(safe-area-inset-bottom))"></div></div>`;
+}
+function avatarEditorHTML() {
+  const a = S.avatar;
+  const grid = (n, key) => `<div class="grid6">${Array.from({ length: n }, (_, i) => `<button class="num ${a[key] === i + 1 ? 'on' : ''}" data-a="pickAv" data-k="${key}" data-v="${i + 1}">${i + 1}</button>`).join('')}</div>`;
+  return `<div class="avBox" id="avBox">${avatarSVG(a, 130)}</div>
+   <div class="skins">${SKINS.map((c, i) => `<button class="${a.skin === i ? 'on' : ''}" style="background:${c}" data-a="pickAv" data-k="skin" data-v="${i}" aria-label="skin ${i + 1}"></button>`).join('')}</div>
+   <div class="secH">${L('Glasses', 'চশমা')}</div>${grid(7, 'glasses')}
+   <div class="secH">${L('Hairstyle', 'চুলের স্টাইল')}</div>${grid(37, 'hair')}`;
+}
+function vAvatar() {
+  return `<div class="screen"><div class="pageHead" style="justify-content:center"><div style="font-size:19px">${L('Your avatar', 'আপনার অবতার')}</div></div>
+  <div class="scroll" id="avScroll"><p class="mut small" style="text-align:center;margin:0 0 6px">${L("It doesn't matter if it looks like you or not. Choose your favorite style!", 'দেখতে আপনার মতো হোক বা না হোক — পছন্দের স্টাইল বেছে নিন!')}</p>${avatarEditorHTML()}</div>
+  <div class="stickyBtn">${dots(4, 2)}<button class="btn y" data-a="avatarNext">${V.fromSettings ? L('Save', 'সেভ করুন') : L('Next', 'পরবর্তী')}</button></div></div>`;
+}
+function vReady() {
+  return `<div class="screen"><div class="pageHead" style="justify-content:center"><div style="font-size:19px">${L("It's ready to go!", 'সব তৈরি, শুরু করা যাক!')}</div></div>
+  <div class="scroll center" style="justify-content:center">
+   <div style="width:150px;height:150px;border-radius:50%;background:#e1f6ff;display:grid;place-items:center">${avatarSVG(S.avatar, 120)}</div>
+   <h2 style="margin:16px 0 4px">${esc(S.nick)}</h2>
+   <p class="mut" style="margin:8px 20px;line-height:1.6">${L('Tap the button below and enjoy your study.', 'নিচের বাটনে চাপ দিন এবং পড়াশোনা উপভোগ করুন।')}</p></div>
+  <div class="pad">${dots(4, 3)}<button class="btn y" data-a="finishOnboard">${L('START', 'শুরু করুন')}</button></div><div style="height:calc(16px + env(safe-area-inset-bottom))"></div></div>`;
+}
+
+/* ---------- মেইন ফ্রেম ---------- */
+function tabbar() {
+  const t = V.tab;
+  return `<div class="tabbar"><button class="${t === 'timer' ? 'on' : ''}" data-a="tab" data-t="timer" aria-label="Timer">${IC.timer}</button><button class="${t === 'home' ? 'on' : ''}" data-a="tab" data-t="home" aria-label="Home">${IC.home}</button><button class="${t === 'me' ? 'on' : ''}" data-a="tab" data-t="me" aria-label="My page">${IC.me}</button></div>`;
+}
+function vMain() {
+  const body = V.tab === 'timer' ? vTimerTab() : V.tab === 'home' ? vHome() : vMe();
+  return `<div class="screen" id="mainScreen">${body}${tabbar()}</div>`;
+}
+function afterMain() {
+  if (V.tab === 'timer') { fetchMembers(); }
+  if (V.tab === 'home') { fetchFriends(); }
+  startPoll();
+}
+let pollId = null;
+function startPoll() {
+  clearInterval(pollId);
+  pollId = setInterval(() => { if (V.screen !== 'main') return; if (V.tab === 'home') fetchFriends(); if (V.tab === 'timer' || T) fetchMembers(); }, 30000);
+}
+
+/* ---------- টাইমার ট্যাব ---------- */
+const isNight = () => { const h = new Date().getHours(); return h >= 23 || h < 5; };
+let membersCache = { count: 0, members: [] };
+function membersBand(color, state) {
+  const night = isNight();
+  const who = night ? '' : membersCache.members.map(m => `<div title="${esc(m.nick)}" style="text-align:center">${avatarSVG(m.avatar, 34)}</div>`).join('');
+  const me = T && T.running ? `<div class="bob">${owl('read', 52)}</div>` : `<div>${owl('sleep', 52)}</div>`;
+  return `<div class="stage"><div class="hill" style="background:${color}"></div>
+   <div class="note">${night ? L('It is hidden at night.', 'রাতে এটি লুকানো থাকে।') : (membersCache.count ? membersCache.count + L(' studying now', ' জন এখন পড়ছে') : '')}</div>
+   <div class="who">${me}${who}</div></div>`;
+}
+function vTimerTab() {
+  const rows = S.subjects.map(s => `<div class="tRow" data-a="openTimer" data-id="${s.id}"><div class="sq" style="background:${s.color}" data-a="editSubject" data-id="${s.id}" aria-label="edit">···</div><div class="nm">${esc(s.name)}</div></div>`).join('');
+  return `<div class="pageHead"><h1>${L('Timer', 'টাইমার')}</h1><div class="row" style="gap:8px"><button class="pill" data-a="howto">⚑ ${L('How to use the app', 'কীভাবে ব্যবহার করবেন')} ›</button><button class="icoBtn" data-a="menu" aria-label="menu">${IC.menu}</button></div></div>
+  <div class="scroll" style="padding-bottom:150px">${rows || `<p class="mut" style="text-align:center">${L('No subjects yet. Tap + to add one.', 'কোনো সাবজেক্ট নেই। + চাপ দিয়ে যোগ করুন।')}</p>`}
+  ${S.tips.timer ? '' : `<div class="tip"><button data-a="hideTip" data-k="timer" aria-label="close">${IC.close.replace('<svg', '<svg width="22" height="22"')}</button><span>${L('You can change the name and color of timers using the three-dot (···) menu button', 'তিন-ডট (···) বাটনে চেপে টাইমারের নাম ও রং বদলাতে পারবেন')}</span></div>`}
+  <details class="members" open><summary class="small">${L('Members in studying', 'যারা এখন পড়ছে')}</summary>${membersBand('#9bdcf7')}</details></div>
+  <div class="fabs"><button class="fab cup" data-a="breakTimer" aria-label="break">${IC.cup}</button><button class="fab" data-a="addSubject" aria-label="add">${IC.plus}</button></div>`;
+}
+
+/* ---------- হোম ট্যাব ---------- */
+const QUOTES = [['Every day is a new day.', 'প্রতিটি দিনই নতুন একটি শুরু।'], ['Small steps every day add up.', 'প্রতিদিনের ছোট ছোট পদক্ষেপই বড় সাফল্য আনে।'], ['Focus on progress, not perfection.', 'নিখুঁত হওয়ার চেয়ে এগিয়ে চলাই আসল।'], ['You are closer than you think.', 'আপনি যতটা ভাবছেন, লক্ষ্যের তার চেয়েও কাছে।']];
+let friendsCache = null;
+function vHome() {
+  const q = QUOTES[new Date().getDate() % QUOTES.length];
+  const ch = S.challenge; let chHTML = '';
+  if (ch) {
+    const days = Math.round((parseDay(ch.end) - parseDay(ch.start)) / 864e5) + 1; const total = secBetween(ch.start, ch.end); const target = days * ch.targetMin * 60;
+    const left = Math.round((parseDay(ch.end) - parseDay(todayKey())) / 864e5);
+    const pct = Math.min(100, Math.round(total / target * 100));
+    chHTML = `<div class="card" style="margin-top:12px"><div class="sec"><b>🚩 ${L('Challenge', 'চ্যালেঞ্জ')}</b><button class="smallBtn" data-a="delChallenge">${L('Remove', 'মুছুন')}</button></div>
+     <div class="small mut" style="margin:6px 0">${esc(ch.start)} → ${esc(ch.end)} · ${L('target', 'লক্ষ্য')} ${fmtDur(ch.targetMin * 60)}/${L('day', 'দিন')}</div>
+     <div class="bar"><i style="width:${pct}%"></i></div>
+     <div class="sec small" style="margin-top:6px"><span>${fmtDur(total)} / ${fmtDur(target)} (${pct}%)</span><span class="mut">${left >= 0 ? left + L(' days left', ' দিন বাকি') : L('Finished', 'শেষ')}</span></div></div>`;
+  }
+  const fr = friendsCache;
+  const frHTML = fr == null ? `<div class="spinner"></div>` : fr.length === 0 ? `<p class="mut small" style="text-align:center;margin:10px 0">${L('No friends yet. Tap the add-friend icon at the top to connect with a friend code.', 'এখনো কোনো বন্ধু নেই। উপরের "বন্ধু যোগ" আইকনে চেপে ফ্রেন্ড কোড দিয়ে যুক্ত হোন।')}</p>` :
+    fr.map(f => `<div class="fr" data-a="friendOpt" data-id="${esc(f.id)}"><div>${avatarSVG(f.avatar, 44)}</div><div style="flex:1"><b>${esc(f.nick)}</b><div class="small mut"><i class="dot ${f.studying ? 'on' : ''}"></i>${f.studying ? L('Studying', 'পড়ছে') + (f.subject ? ' · ' + esc(f.subject) : '') : L('Offline', 'অফলাইন')}</div></div><div class="small mut">${L('Today', 'আজ')} ${fmtDur(f.todayMin * 60)}</div></div>`).join('');
+  const studying = T && T.running;
+  return `<div class="pageHead"><h1>${L('Home', 'হোম')}</h1><div class="row" style="gap:8px"><button class="icoBtn" data-a="addFriend" aria-label="add friend">${IC.addUser}</button><button class="icoBtn" data-a="menu" aria-label="menu">${IC.menu}</button></div></div>
+  <div class="scroll" style="padding-bottom:90px"><p class="quote">${L(q[0], q[1])}</p>
+  <div class="card"><div class="prof"><div style="width:76px">${avatarSVG(S.avatar, 76)}</div><div style="flex:1;min-width:0"><div class="nm">${esc(S.nick)}</div><div class="goalLine">${esc(S.goals) || ''}</div><div class="goalLine"></div></div></div>
+   <div class="sec" style="margin-top:10px"><button class="smallBtn" data-a="challenge">+ ${L('Challenge', 'চ্যালেঞ্জ')}</button><button data-a="shareApp" style="color:var(--acc);width:30px" aria-label="share">${IC.share.replace('<svg', '<svg width="22" height="22"')}</button></div></div>
+  ${chHTML}
+  <div class="meadow"><div class="grass"></div><div class="bob" style="position:absolute;right:20px;bottom:10px">${owl(studying ? 'read' : 'sleep', 70)}</div></div>
+  <div class="card"><div class="sec"><b>${L('Friends', 'বন্ধুরা')}</b><span class="small mut">${L('Today', 'আজ')}: ${fmtDur(secOnDay(todayKey()))}</span></div>${frHTML}</div></div>`;
+}
+async function fetchFriends() {
+  if (!S.token) { await ensureRegistered(); }
+  try { const j = await api('GET', '/api/friends?day=' + todayKey()); friendsCache = j.friends; } catch (e) { if (friendsCache == null) friendsCache = []; }
+  if (V.screen === 'main' && V.tab === 'home' && !T) { const sc = $('.scroll'); const y = sc ? sc.scrollTop : 0; app.innerHTML = vMain(); const n = $('.scroll'); if (n) n.scrollTop = y; }
+}
+async function fetchMembers() {
+  try { membersCache = await api('GET', '/api/studying'); } catch (e) { return; }
+  const st = $('.stage'); if (st && V.tab === 'timer') st.outerHTML = membersBand('#9bdcf7');
+  const bt = $('#tsBand'); if (bt && T) bt.innerHTML = membersBand(T.color);
+}
+
+/* ---------- মাই পেজ ---------- */
+function pieSVG(k) {
+  const logs = logsOnDay(k); const by = {}; logs.forEach(l => { const key = l.sid + '|' + l.name; by[key] = by[key] || { name: l.name, color: l.color, sec: 0 }; by[key].sec += l.sec; });
+  const items = Object.values(by).sort((a, b) => b.sec - a.sec); const tot = items.reduce((a, i) => a + i.sec, 0);
+  const r = 70, C = 2 * Math.PI * r; let acc = 0;
+  const segs = items.map(i => { const f = i.sec / tot; const s = `<circle r="${r}" cx="100" cy="100" fill="none" stroke="${i.color}" stroke-width="34" stroke-dasharray="${f * C} ${C}" stroke-dashoffset="${-acc * C}" transform="rotate(-90 100 100)"/>`; acc += f; return s; }).join('');
+  return `<svg viewBox="0 0 200 200" width="210" height="210" style="margin:0 auto"><circle r="${r}" cx="100" cy="100" fill="none" stroke="var(--chip)" stroke-width="34"/>${segs}
+   <text x="100" y="${tot ? 106 : 100}" text-anchor="middle" font-size="${tot ? 24 : 12}" font-weight="800" fill="var(--txt)">${tot ? fmtDur(tot) : ''}</text></svg>
+   ${tot ? `<div class="legend">${items.map(i => `<span><i style="background:${i.color}"></i>${esc(i.name)} ${fmtDur(i.sec)}</span>`).join('')}</div>` : `<p class="mut small" style="text-align:center;margin:4px 0">${L("Let's make another record today!", 'আজ আরেকটি রেকর্ড করা যাক!')}</p>`}`;
+}
+function barsSVG(vals, labels, labelEvery) {
+  const W = 320, H = 150, L0 = 38, B = 22, T0 = 8; const maxV = Math.max(10 * 60, ...vals);
+  const nice = maxV <= 1800 ? 600 : maxV <= 7200 ? 1800 : maxV <= 36000 ? 3600 : 36000; const top = Math.ceil(maxV / nice) * nice;
+  const bw = (W - L0 - 6) / vals.length;
+  let g = ''; for (let i = 0; i <= 2; i++) { const v = top * i / 2; const y = H - B - (H - B - T0) * i / 2; g += `<line x1="${L0}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L0 - 4}" y="${y + 3}" font-size="9" text-anchor="end" fill="var(--mut)">${v === 0 ? '0' : fmtDur(v)}</text>`; }
+  const bars = vals.map((v, i) => { const h = (H - B - T0) * v / top; return v ? `<rect x="${L0 + i * bw + bw * .15}" y="${H - B - h}" width="${bw * .7}" height="${h}" rx="2" fill="var(--acc)"/>` : ''; }).join('');
+  const lb = labels.map((t, i) => (i === 0 || (i + 1) % labelEvery === 0) || labelEvery === 1 ? `<text x="${L0 + i * bw + bw / 2}" y="${H - 6}" font-size="9" text-anchor="middle" fill="var(--mut)">${t}</text>` : '').join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}${bars}${lb}</svg>`;
+}
+function vMe() {
+  const dKey = dayKey(addDays(new Date(), ST.dayOff)); const dLabel = ST.dayOff === 0 ? L('Today', 'আজ') : ST.dayOff === -1 ? L('Yesterday', 'গতকাল') : dKey;
+  const tasks = S.tasks.filter(t => t.done === ST.todoDone);
+  const cd = S.countdowns.map(c => { const n = Math.round((parseDay(c.date) - parseDay(todayKey())) / 864e5); return `<button class="chip" data-a="delCd" data-id="${c.id}">${esc(c.name)} · ${n === 0 ? 'D-Day' : n > 0 ? 'D-' + n : 'D+' + (-n)}</button>`; }).join('');
+  /* মাস/বছর চার্ট */
+  const now = new Date(); const md = new Date(now.getFullYear(), now.getMonth() + ST.monthOff, 1); const dim = new Date(md.getFullYear(), md.getMonth() + 1, 0).getDate();
+  const mv = Array.from({ length: dim }, (_, i) => secOnDay(md.getFullYear() + '-' + pad2(md.getMonth() + 1) + '-' + pad2(i + 1)));
+  const yr = now.getFullYear() + ST.yearOff; const yv = Array.from({ length: 12 }, (_, m) => secBetween(yr + '-' + pad2(m + 1) + '-01', yr + '-' + pad2(m + 1) + '-31'));
+  /* সপ্তাহের টাইম লগ */
+  const ws = addDays(weekStart(now), ST.weekOff * 7), we = addDays(ws, 6); const wk = dayKey(ws), wkE = dayKey(we);
+  const wl = S.logs.filter(l => { const k = dayKey(l.start); return k >= wk && k <= wkE; }).sort((a, b) => b.start - a.start);
+  let lastD = ''; const logHTML = wl.map(l => { const k = dayKey(l.start); const head = k !== lastD ? `<div class="small mut" style="margin-top:8px">${k}</div>` : ''; lastD = k;
+    return head + `<div class="logRow" data-a="logOpt" data-id="${l.id}"><i style="width:10px;height:36px;border-radius:4px;background:${l.color}"></i><div style="flex:1"><b>${esc(l.name)}</b><div class="small mut">${hhmm(l.start)} – ${hhmm(l.start + l.sec * 1000)}</div></div><b>${fmtDur(l.sec)}</b></div>`; }).join('');
+  const fmtW = d => d.getDate() + ' ' + monthName(d.getMonth()).slice(0, LANG === 'bn' ? 9 : 3);
+  return `<div class="pageHead"><h1>${L('My page', 'আমার পেজ')}</h1><div class="row" style="gap:8px"><button class="icoBtn" data-a="settings" aria-label="settings">${IC.more}</button><button class="icoBtn" data-a="menu" aria-label="menu">${IC.menu}</button></div></div>
+  <div class="scroll" style="padding-bottom:30px">
+  <div class="card"><div class="prof"><div style="width:68px"><button data-a="editAvatar" aria-label="avatar">${avatarSVG(S.avatar, 68)}</button><div class="small" style="text-align:center;font-weight:800">${esc(S.nick)}</div></div>
+   <div style="flex:1"><input id="goalIn" class="inp sm" maxlength="60" placeholder="${L('Study goals', 'পড়ার লক্ষ্য')}" value="${esc(S.goals)}"></div></div>
+   <div class="chipRow"><button class="smallBtn" data-a="addCd">+ ${L('New countdown', 'নতুন কাউন্টডাউন')}</button>${cd}</div></div>
+  <div class="card" style="margin-top:14px"><div class="sec" data-a="toggleTodo" style="cursor:pointer"><b>${L('To-Do List', 'টু-ডু লিস্ট')} (${S.tasks.filter(t => !t.done).length})</b><span style="transform:rotate(${ST.todoOpen ? 90 : -90}deg);width:20px">${IC.chev}</span></div>
+   ${ST.todoOpen ? `<div class="sec" style="margin:10px 0"><button class="smallBtn" data-a="addTask">+ ${L('New task', 'নতুন কাজ')}</button><button class="smallBtn ${ST.todoDone ? 'on' : ''}" data-a="todoFilter" style="${ST.todoDone ? 'border-color:var(--acc);color:var(--acc)' : ''}">${L('Completed', 'সম্পন্ন')} (${S.tasks.filter(t => t.done).length})</button></div>
+   ${tasks.map(t => `<div class="todo"><button class="chk ${t.done ? 'on' : ''}" data-a="toggleTask" data-id="${t.id}">${t.done ? IC.check.replace('<svg', '<svg width="14" height="14"') : ''}</button><div style="flex:1;${t.done ? 'text-decoration:line-through;color:var(--mut)' : ''}">${esc(t.text)}</div><button data-a="delTask" data-id="${t.id}" style="color:var(--mut)" aria-label="delete">${IC.close.replace('<svg', '<svg width="18" height="18"')}</button></div>`).join('') || `<p class="mut small" style="text-align:center;margin:8px">${ST.todoDone ? L('No completed tasks.', 'কোনো সম্পন্ন কাজ নেই।') : L('All clear! Add a task.', 'সব ফাঁকা! একটি কাজ যোগ করুন।')}</p>`}` : ''}</div>
+  ${S.tips.pie ? '' : `<div class="tip" style="margin-top:14px"><button data-a="hideTip" data-k="pie">${IC.close.replace('<svg', '<svg width="22" height="22"')}</button><span>${L('[Tip] You can add a record by tapping the pencil button next to the pie chart.', '[টিপ] পাই চার্টের পাশের পেন্সিল বাটনে চেপে নিজে রেকর্ড যোগ করতে পারবেন।')}</span></div>`}
+  <div class="card" style="margin-top:14px"><div class="dnav"><button data-a="dayNav" data-d="-1" aria-label="prev">‹</button><b>${dLabel}</b><button data-a="dayNav" data-d="1" aria-label="next">›</button></div>
+   <div style="position:relative">${pieSVG(dKey)}<button data-a="addRecord" data-day="${dKey}" style="position:absolute;right:0;top:-4px;width:40px;height:40px;border-radius:12px;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center" aria-label="add record">${IC.pencil.replace('<svg', '<svg width="22" height="22"')}</button></div></div>
+  <div class="card" style="margin-top:14px"><div class="chipRow" style="margin:0 0 6px"><button class="chip ${ST.chartTab === 'month' ? 'on' : ''}" data-a="chartTab" data-t="month">${L('Month', 'মাস')}</button><button class="chip ${ST.chartTab === 'year' ? 'on' : ''}" data-a="chartTab" data-t="year">${L('Year', 'বছর')}</button></div>
+   ${ST.chartTab === 'month' ? `<div class="dnav"><button data-a="monthNav" data-d="-1">‹</button><b>${monthName(md.getMonth())} ${md.getFullYear()}</b><button data-a="monthNav" data-d="1">›</button></div>${barsSVG(mv, mv.map((_, i) => i + 1), 5)}<div class="small mut" style="text-align:center">${L('Total', 'মোট')}: ${fmtDur(mv.reduce((a, b) => a + b, 0))}</div>`
+      : `<div class="dnav"><button data-a="yearNav" data-d="-1">‹</button><b>${yr}</b><button data-a="yearNav" data-d="1">›</button></div>${barsSVG(yv, yv.map((_, i) => i + 1), 1)}<div class="small mut" style="text-align:center">${L('Total', 'মোট')}: ${fmtDur(yv.reduce((a, b) => a + b, 0))}</div>`}</div>
+  <div class="card" style="margin-top:14px"><div class="dnav"><button data-a="weekNav" data-d="-1">‹</button><div style="text-align:center"><b>${L('Time Log', 'টাইম লগ')}</b><div class="small mut">${fmtW(ws)} – ${fmtW(we)}</div></div><button data-a="weekNav" data-d="1">›</button></div>
+   ${logHTML || `<p class="mut small" style="text-align:center;margin:12px">${L('No records', 'কোনো রেকর্ড নেই')}</p>`}</div></div>`;
+}
+
+/* =====================================================================
+   টাইমার স্ক্রিন + ঘড়ি লজিক
+   ===================================================================== */
+const DIAL = { cx: 150, cy: 150, R: 118 };
+function pt(m, r) { const a = m / 60 * Math.PI * 2 - Math.PI / 2; return [DIAL.cx + r * Math.cos(a), DIAL.cy + r * Math.sin(a)]; }
+function wedge(m) {
+  m = Math.max(0, Math.min(60, m)); if (m <= 0) return '';
+  if (m >= 59.999) return `M${DIAL.cx} ${DIAL.cy - DIAL.R} A${DIAL.R} ${DIAL.R} 0 1 1 ${DIAL.cx - 0.01} ${DIAL.cy - DIAL.R} Z M${DIAL.cx} ${DIAL.cy}`;
+  const p = pt(m, DIAL.R); return `M${DIAL.cx} ${DIAL.cy} L${DIAL.cx} ${DIAL.cy - DIAL.R} A${DIAL.R} ${DIAL.R} 0 ${m > 30 ? 1 : 0} 1 ${p[0].toFixed(2)} ${p[1].toFixed(2)} Z`;
+}
+function dialSVG() {
+  let ticks = '', labels = '';
+  for (let i = 0; i < 60; i++) { const big = i % 5 === 0; const a = pt(i, 128), b = pt(i, big ? 120 : 124); ticks += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="#b7bfcc" stroke-width="${big ? 1.6 : .8}"/>`; }
+  [0, 10, 20, 30, 40, 50].forEach(i => { const p = pt(i, 96); labels += `<text x="${p[0].toFixed(1)}" y="${(p[1] + 4).toFixed(1)}" font-size="13" text-anchor="middle" fill="#6b7280">${i}</text>`; });
+  return `<svg id="dial" viewBox="0 0 300 300" width="100%"><circle cx="150" cy="150" r="136" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>${ticks}
+  <path id="dWedge" fill="${T.color}" opacity=".55"/>${labels}<circle id="dHandle" r="11" fill="${T.color}" stroke="#fff" stroke-width="3"/>
+  <text id="dText" x="150" y="${T.mode === 'timer' ? 158 : 160}" text-anchor="middle" font-size="40" font-weight="800" fill="var(--txt)" style="${T.mode === 'timer' && !T.running ? 'cursor:pointer' : ''}"></text></svg>`;
+}
+function elapsedMs() { return T.acc + (T.running ? Date.now() - T.t0 : 0); }
+function updateDial() {
+  if (!T) return; const el = elapsedMs();
+  let m, txt;
+  if (T.mode === 'timer') { const rem = T.setMin * 60000 - el; m = Math.min(60, (T.running || T.acc > 0 ? Math.max(0, rem) : T.setMin * 60000) / 60000); txt = (T.running || T.acc > 0) ? fmtClock(rem) : T.setMin + L('min', 'মি'); if (T.running || T.acc > 0) document.title = fmtClock(rem) + ' · StudyNest'; }
+  else { m = (el / 60000) % 60; txt = fmtClock(el).replace(/^(\d\d):(\d\d)$/, '$1:$2'); txt = (el >= 3600000 ? Math.floor(el / 3600000) + ':' : '') + pad2(Math.floor(el / 60000) % 60) + ':' + pad2(Math.floor(el / 1000) % 60); document.title = txt + ' · StudyNest'; }
+  const w = $('#dWedge'); if (w) w.setAttribute('d', wedge(m));
+  const h = $('#dHandle'); if (h) { const p = pt(m, DIAL.R); h.setAttribute('cx', p[0]); h.setAttribute('cy', p[1]); h.style.display = m <= 0 ? 'none' : ''; }
+  const t = $('#dText'); if (t) { t.textContent = txt; t.setAttribute('font-size', txt.length > 6 ? 34 : 40); }
+  if (T.mode === 'timer' && T.running && T.setMin * 60000 - el <= 0) finishTimer(true);
+}
+function tsHTML() {
+  const r = T.running;
+  return `<div class="screen tscreen" id="tscreen"><div class="hd"><button class="ghostIco" data-a="closeTimer" style="border:2px solid var(--txt)" aria-label="close">${IC.close.replace('<svg', '<svg width="20" height="20"')}</button><h2>${esc(T.name)}</h2>
+   <div class="row" style="gap:4px">${T.isBreak ? '<span style="width:38px"></span>' : `<button class="ghostIco" data-a="addRecord" data-day="${todayKey()}" aria-label="record">${IC.pencil.replace('<svg', '<svg width="22" height="22"')}</button><button class="ghostIco" data-a="editSubject" data-id="${T.sid}" aria-label="more">${IC.more.replace('<svg', '<svg width="22" height="22"')}</button>`}</div></div>
+   <div class="scroll" style="padding:0;display:flex;flex-direction:column">
+   <div class="dialWrap">${dialSVG()}</div>
+   <div class="seg"><button class="${T.mode === 'timer' ? 'on' : ''}" data-a="mode" data-m="timer">${L('Timer', 'টাইমার')}</button><button class="${T.mode === 'stopwatch' ? 'on' : ''}" data-a="mode" data-m="stopwatch">${L('Stopwatch', 'স্টপওয়াচ')}</button></div>
+   <div class="ctrls"><button class="c" data-a="ambient"><span class="i" ${ambient.type ? 'style="color:var(--acc)"' : ''}>${IC.note.replace('<svg', '<svg width="24" height="24"')}</span>${L('Ambient', 'পরিবেশ')}</button>
+    <button class="c big" data-a="toggleRun"><span class="i" id="runIco">${r ? IC.pause : IC.play}</span><span id="runLbl">${r ? L('Pause', 'বিরতি') : (T.acc > 0 ? L('Resume', 'চালু') : L('Start', 'শুরু'))}</span></button>
+    <button class="c" data-a="doneTimer"><span class="i">${IC.check}</span>${L('Done', 'শেষ')}</button></div>
+   <details class="members bandBottom" open style="padding:0 14px"><summary class="small">${L('Members in studying', 'যারা এখন পড়ছে')}</summary><div id="tsBand">${membersBand(T.color)}</div></details></div></div>`;
+}
+function openTimer(subj, opts = {}) {
+  if (T) { mountTimerScreen(); return; }
+  T = { sid: subj ? subj.id : null, name: subj ? subj.name : L('Break', 'বিরতি'), color: subj ? subj.color : '#ff9f43', isBreak: !!opts.isBreak, mode: 'timer', setMin: opts.min || 25, running: false, acc: 0, t0: 0, session: 0, tick: null, hb: null };
+  mountTimerScreen();
+}
+function mountTimerScreen() {
+  if (!$('#tscreen')) { app.insertAdjacentHTML('beforeend', tsHTML()); sheetsEl = null; } else { $('#tscreen').outerHTML = tsHTML(); $('#tscreen').classList.add('re'); }
+  bindDial(); updateDial(); fetchMembers();
+  if (T.running && !T.tick) T.tick = setInterval(updateDial, 250);
+}
+function bindDial() {
+  const svg = $('#dial'); if (!svg) return; let drag = false;
+  const calc = e => {
+    const r = svg.getBoundingClientRect(); const x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2);
+    let a = Math.atan2(y, x) + Math.PI / 2; if (a < 0) a += Math.PI * 2; let m = Math.round(a / (Math.PI * 2) * 60);
+    if (m === 0) m = T.setMin > 30 ? 60 : 1; T.setMin = Math.max(1, Math.min(60, m)); updateDial();
+  };
+  svg.addEventListener('pointerdown', e => { if (T.mode !== 'timer' || T.running || T.acc > 0) return; if (e.target.id === 'dText') return; drag = true; svg.setPointerCapture(e.pointerId); calc(e); });
+  svg.addEventListener('pointermove', e => { if (drag) calc(e); });
+  const end = () => { drag = false; };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  const t = $('#dText'); if (t) t.addEventListener('click', () => { if (T.mode === 'timer' && !T.running && T.acc === 0) customMinutes(); });
+}
+function customMinutes() {
+  const el = openSheet(`<h3>${L('Set minutes', 'মিনিট সেট করুন')}</h3><input id="cmIn" class="inp" type="number" inputmode="numeric" min="1" max="600" value="${T.setMin}"><button class="btn y" id="cmOk" style="margin-top:14px">${L('OK', 'ঠিক আছে')}</button>`);
+  $('#cmOk', el).onclick = () => { const v = parseInt($('#cmIn', el).value, 10); if (v >= 1 && v <= 600) { T.setMin = v; closeSheet(); updateDial(); } else toast(L('Enter 1–600', '১–৬০০ এর মধ্যে লিখুন')); };
+}
+async function setPresence(studying) {
+  if (!S.token || (T && T.isBreak)) return;
+  const day = todayKey(); const extra = T && studying ? Math.round(elapsedMs() / 60000) : 0;
+  try { await api('POST', '/api/presence', { studying, subject: T ? T.name : '', color: T ? T.color : '', day, todayMin: Math.round(secOnDay(day) / 60) + extra }); } catch (e) {}
+}
+let wakeLock = null;
+async function lockScreen(on) { try { if (on && navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen'); else if (wakeLock) { await wakeLock.release(); wakeLock = null; } } catch (e) {} }
+function runToggle() {
+  if (!T) return;
+  if (T.running) { T.acc += Date.now() - T.t0; T.running = false; clearInterval(T.tick); T.tick = null; clearInterval(T.hb); setPresence(false); lockScreen(false); }
+  else {
+    if (T.mode === 'timer' && T.acc >= T.setMin * 60000) T.acc = 0;
+    if (!T.session) T.session = Date.now();
+    T.t0 = Date.now(); T.running = true; T.tick = setInterval(updateDial, 250);
+    setPresence(true); T.hb = setInterval(() => setPresence(true), 30000); lockScreen(true);
+    if ('Notification' in window && Notification.permission === 'default') { try { Notification.requestPermission(); } catch (e) {} }
+    ensureAudio();
+  }
+  mountTimerScreen();
+}
+function finishTimer(auto) {
+  if (!T) return; const el = elapsedMs() ; const full = T.mode === 'timer' ? Math.min(el, T.setMin * 60000) : el; const sec = Math.round(full / 1000);
+  const wasBreak = T.isBreak, name = T.name, sid = T.sid, color = T.color, start = T.session || Date.now() - el;
+  clearInterval(T.tick); clearInterval(T.hb); lockScreen(false); stopAmbient(); document.title = 'StudyNest – ফোকাস স্টাডি টাইমার';
+  T = null; $('#tscreen') && $('#tscreen').remove();
+  let msg;
+  if (!wasBreak && sec >= 30) { S.logs.push({ id: uid(), sid, name, color, start, sec }); save(); msg = L('Saved: ', 'সেভ হয়েছে: ') + name + ' ' + fmtDur(sec); }
+  else if (wasBreak) msg = L('Break is over!', 'বিরতি শেষ!'); else msg = L('Too short to save (under 30s).', '৩০ সেকেন্ডের কম, তাই সেভ হয়নি।');
+  if (auto) { beep(); try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); if ('Notification' in window && Notification.permission === 'granted' && document.hidden) new Notification('StudyNest', { body: auto && wasBreak ? msg : L('Time is up! ', 'সময় শেষ! ') + msg }); } catch (e) {} }
+  setPresence(false); toast(auto ? L('Time is up! ', 'সময় শেষ! ') + msg : msg);
+  render();
+}
+
+/* ---------- অ্যাম্বিয়েন্ট সাউন্ড (WebAudio দিয়ে তৈরি) ---------- */
+let AC = null; const ambient = { type: '', nodes: [] };
+function ensureAudio() { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} return AC; }
+function noiseBuf(kind) {
+  const len = AC.sampleRate * 3, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0); let last = 0;
+  for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; if (kind === 'brown') { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; }
+  return buf;
+}
+function stopAmbient() { ambient.nodes.forEach(n => { try { n.stop ? n.stop() : n.disconnect(); } catch (e) {} }); ambient.nodes = []; ambient.type = ''; }
+function playAmbient(type) {
+  stopAmbient(); if (!type || !ensureAudio()) return; ambient.type = type;
+  const src = AC.createBufferSource(); src.buffer = noiseBuf(type === 'rain' || type === 'wind' ? 'white' : 'brown'); src.loop = true;
+  const gain = AC.createGain(); const filt = AC.createBiquadFilter(); const nodes = [src];
+  if (type === 'rain') { filt.type = 'highpass'; filt.frequency.value = 1200; gain.gain.value = 0.18; }
+  else if (type === 'waves') { filt.type = 'lowpass'; filt.frequency.value = 700; gain.gain.value = 0.5; const lfo = AC.createOscillator(); const lg = AC.createGain(); lfo.frequency.value = 0.12; lg.gain.value = 0.35; lfo.connect(lg); lg.connect(gain.gain); lfo.start(); nodes.push(lfo); }
+  else if (type === 'wind') { filt.type = 'bandpass'; filt.frequency.value = 500; filt.Q.value = 0.8; gain.gain.value = 0.35; const lfo = AC.createOscillator(); const lg = AC.createGain(); lfo.frequency.value = 0.08; lg.gain.value = 300; lfo.connect(lg); lg.connect(filt.frequency); lfo.start(); nodes.push(lfo); }
+  else { filt.type = 'lowpass'; filt.frequency.value = 400; gain.gain.value = 0.7; }
+  src.connect(filt); filt.connect(gain); gain.connect(AC.destination); src.start(); ambient.nodes = nodes;
+}
+function beep() {
+  if (!S.beep || !ensureAudio()) return;
+  [0, 0.28, 0.56].forEach((t, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = i === 2 ? 1046 : 784; g.gain.setValueAtTime(0.0001, AC.currentTime + t); g.gain.exponentialRampToValueAtTime(0.3, AC.currentTime + t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + t + 0.25); o.connect(g); g.connect(AC.destination); o.start(AC.currentTime + t); o.stop(AC.currentTime + t + 0.27); });
+}
+
+/* =====================================================================
+   অ্যাকশন হ্যান্ডলার (ক্লিক ইভেন্ট)
+   ===================================================================== */
+const A = {
+  closeSheet() { closeSheet(); },
+  newAcc() { go({ screen: 'signin', mode: 'new' }); },
+  haveAcc() { go({ screen: 'signin', mode: 'login' }); },
+  back() { go({ screen: 'welcome' }); },
+  google() { googleSignIn(); },
+  skip(el) {
+    if (V.mode === 'login') { importFile(); return; }
+    go({ screen: 'nick' });
+  },
+  nickNext() { S.nick = $('#nickIn').value.trim().slice(0, 15); if (!S.nick) return; save(); go({ screen: 'avatar' }); },
+  pickAv(el) {
+    const k = el.dataset.k, v = +el.dataset.v; S.avatar[k] = v; save();
+    $('#avBox').innerHTML = avatarSVG(S.avatar, 130);
+    $$(`[data-a="pickAv"][data-k="${k}"]`).forEach(b => b.classList.toggle('on', +b.dataset.v === v));
+  },
+  async avatarNext() {
+    if (V.fromSettings) { save(); pushProfile(); V.fromSettings = false; go({ screen: 'main', tab: 'me' }); return; }
+    go({ screen: 'ready' });
+  },
+  async finishOnboard() {
+    S.onboarded = true; save(); await ensureRegistered(); await pushProfile(); go({ screen: 'main', tab: 'timer' });
+  },
+  tab(el) { V.tab = el.dataset.t; render(); },
+  openTimer(el) { const s = S.subjects.find(x => x.id === el.dataset.id); if (s) openTimer(s); },
+  breakTimer() { openTimer(null, { isBreak: true, min: 5 }); },
+  closeTimer() {
+    if (T && (T.running || T.acc > 0)) { confirmSheet(L('Leave the timer? Your progress will be saved.', 'টাইমার থেকে বের হবেন? এখনকার সময় সেভ হবে।'), L('Save & leave', 'সেভ করে বের হোন'), () => finishTimer(false), false); return; }
+    if (T) { clearInterval(T.tick); T = null; $('#tscreen') && $('#tscreen').remove(); stopAmbient(); document.title = 'StudyNest – ফোকাস স্টাডি টাইমার'; render(); }
+  },
+  mode(el) { if (T.running || T.acc > 0) { toast(L('Finish or reset first.', 'আগে বর্তমান সেশন শেষ করুন।')); return; } T.mode = el.dataset.m; mountTimerScreen(); },
+  toggleRun() { runToggle(); },
+  doneTimer() { if (!T) return; if (!T.running && T.acc === 0) { toast(L('Press Start first.', 'আগে "শুরু" চাপুন।')); return; } finishTimer(false); },
+  ambient() {
+    const opts = [['', L('Off', 'বন্ধ')], ['rain', '🌧 ' + L('Rain', 'বৃষ্টি')], ['waves', '🌊 ' + L('Waves', 'ঢেউ')], ['wind', '🍃 ' + L('Wind', 'বাতাস')], ['brown', '☁ ' + L('Deep noise', 'গভীর শব্দ')]];
+    const el = openSheet(`<h3>${L('Ambient sound', 'পরিবেশের শব্দ')}</h3>${opts.map(o => `<button class="menuItem" data-a="setAmb" data-v="${o[0]}" style="${ambient.type === o[0] ? 'color:var(--acc);font-weight:800' : ''}">${o[1]}${ambient.type === o[0] ? ' ✓' : ''}</button>`).join('')}`);
+  },
+  setAmb(el) { playAmbient(el.dataset.v); closeSheet(); mountTimerScreen(); },
+  menu() {
+    openDrawer(`<button class="menuItem" data-a="settings">⚙ ${L('Settings', 'সেটিংস')}</button><button class="menuItem" data-a="howto">⚑ ${L('How to use the app', 'কীভাবে ব্যবহার করবেন')}</button><button class="menuItem" data-a="addFriend">👤 ${L('Add friend', 'বন্ধু যোগ করুন')}</button><button class="menuItem" data-a="shareApp">↗ ${L('Share App', 'অ্যাপ শেয়ার')}</button><button class="menuItem" data-a="about">ⓘ ${L('About ads', 'বিজ্ঞাপন সম্পর্কে')}</button>
+     <div class="foot"><button data-a="legal" data-k="privacy">${L('Privacy policy', 'প্রাইভেসি')}</button><button data-a="legal" data-k="terms">${L('Terms of Use', 'শর্তাবলি')}</button><button data-a="legal" data-k="lic">${L('Licenses', 'লাইসেন্স')}</button></div>`);
+  },
+  hideTip(el) { S.tips[el.dataset.k] = 1; save(); render(); },
+  howto() {
+    closeAllSheets();
+    openSheet(`<h3>${L('How to use the app', 'কীভাবে ব্যবহার করবেন')}</h3><ol style="line-height:1.9;padding-left:20px;margin:0 0 14px">
+     <li>${L('Open the Timer tab and tap a subject.', 'টাইমার ট্যাবে গিয়ে একটি সাবজেক্টে চাপ দিন।')}</li>
+     <li>${L('Drag the dial to set minutes (or tap the number to type), then press Start. Use Stopwatch to count up.', 'ডায়াল টেনে মিনিট ঠিক করুন (বা সংখ্যায় চেপে লিখুন), তারপর "শুরু" চাপুন। উপরে গণনার জন্য স্টপওয়াচ ব্যবহার করুন।')}</li>
+     <li>${L('Press Done to save the record. Sessions under 30 seconds are not saved.', '"শেষ" চাপলে রেকর্ড সেভ হয়। ৩০ সেকেন্ডের কম হলে সেভ হয় না।')}</li>
+     <li>${L('My page shows charts, to-dos, countdowns and your time log.', 'আমার পেজে চার্ট, টু-ডু, কাউন্টডাউন ও টাইম লগ দেখা যায়।')}</li>
+     <li>${L('Home lets you set a challenge and see friends studying. Share your friend code to connect.', 'হোমে চ্যালেঞ্জ সেট করা যায় ও বন্ধুদের দেখা যায়। ফ্রেন্ড কোড শেয়ার করে যুক্ত হোন।')}</li></ol><button class="btn y" data-a="closeSheet">${L('Got it', 'বুঝেছি')}</button>`);
+  },
+  about() { closeAllSheets(); openSheet(`<h3>${L('About ads', 'বিজ্ঞাপন সম্পর্কে')}</h3><p style="line-height:1.7">${L('StudyNest has no ads and does not sell your data.', 'StudyNest-এ কোনো বিজ্ঞাপন নেই এবং আপনার ডেটা বিক্রি করা হয় না।')}</p><button class="btn y" data-a="closeSheet">${L('OK', 'ঠিক আছে')}</button>`); },
+  legal(el) {
+    const k = el.dataset.k; closeAllSheets();
+    const txt = {
+      privacy: [L('Privacy policy', 'প্রাইভেসি পলিসি'), L('Your study records, tasks and goals are stored on your device. If you connect with friends, only your nickname, avatar, current study status and today\'s study time are shared with them through our server. If you sign in with Google, a backup of your data is stored for restoring on another device. You can delete your data any time from Settings.', 'আপনার পড়ার রেকর্ড, টাস্ক ও লক্ষ্য আপনার ডিভাইসেই থাকে। বন্ধুদের সাথে যুক্ত হলে শুধু ডাকনাম, অবতার, বর্তমান পড়ার অবস্থা ও আজকের পড়ার সময় আমাদের সার্ভারের মাধ্যমে তাদের দেখানো হয়। Google দিয়ে সাইন-ইন করলে অন্য ডিভাইসে ফিরে পাওয়ার জন্য ডেটার ব্যাকআপ রাখা হয়। সেটিংস থেকে যেকোনো সময় ডেটা মুছতে পারবেন।')],
+      terms: [L('Terms of Use', 'ব্যবহারের শর্ত'), L('Use StudyNest respectfully. Do not use inappropriate nicknames or try to disrupt the service. The app is provided as-is, without warranty.', 'StudyNest সম্মানের সাথে ব্যবহার করুন। অশোভন ডাকনাম ব্যবহার বা সার্ভিসে বাধা সৃষ্টির চেষ্টা করবেন না। অ্যাপটি "যেমন আছে" ভিত্তিতে, কোনো ওয়ারেন্টি ছাড়া দেওয়া হয়।')],
+      lic: [L('Licenses', 'লাইসেন্স'), L('Built with plain HTML, CSS and JavaScript. Fonts: Nunito and Hind Siliguri (SIL Open Font License). Mascot and avatars are original artwork.', 'সাধারণ HTML, CSS ও JavaScript দিয়ে তৈরি। ফন্ট: Nunito ও Hind Siliguri (SIL Open Font License)। মাসকট ও অবতার মৌলিক ডিজাইন।')]
+    }[k];
+    openSheet(`<h3>${txt[0]}</h3><p style="line-height:1.7">${txt[1]}</p><button class="btn y" data-a="closeSheet">${L('Close', 'বন্ধ করুন')}</button>`);
+  },
+  async shareApp() {
+    closeAllSheets(); const data = { title: 'StudyNest', text: L('Study together with me on StudyNest!', 'আমার সাথে StudyNest-এ একসাথে পড়ুন!'), url: location.origin };
+    try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { return; }
+    try { await navigator.clipboard.writeText(data.url); toast(L('Link copied', 'লিংক কপি হয়েছে')); } catch (e) { toast(data.url); }
+  },
+  /* সাবজেক্ট */
+  addSubject() { subjectSheet(null); },
+  editSubject(el, e) { if (e) e.stopPropagation(); subjectSheet(S.subjects.find(s => s.id === el.dataset.id)); },
+  pickColor(el) { $$('.palette button').forEach(b => b.classList.toggle('on', b === el)); },
+  /* টাস্ক / কাউন্টডাউন / গোল */
+  toggleTodo() { ST.todoOpen = !ST.todoOpen; render(); },
+  todoFilter() { ST.todoDone = !ST.todoDone; render(); },
+  addTask() {
+    const el = openSheet(`<h3>${L('New task', 'নতুন কাজ')}</h3><input id="tkIn" class="inp" maxlength="80" placeholder="${L('What do you need to do?', 'কী করতে হবে?')}"><button class="btn y" id="tkOk" style="margin-top:14px">${L('Add', 'যোগ করুন')}</button>`);
+    const ok = () => { const v = $('#tkIn', el).value.trim(); if (!v) return; S.tasks.unshift({ id: uid(), text: v, done: false }); save(); closeSheet(); render(); };
+    $('#tkOk', el).onclick = ok; $('#tkIn', el).onkeydown = e => { if (e.key === 'Enter') ok(); }; setTimeout(() => $('#tkIn', el).focus(), 50);
+  },
+  toggleTask(el) { const t = S.tasks.find(x => x.id === el.dataset.id); if (t) { t.done = !t.done; save(); render(); } },
+  delTask(el) { S.tasks = S.tasks.filter(x => x.id !== el.dataset.id); save(); render(); },
+  addCd() {
+    const el = openSheet(`<h3>${L('New countdown', 'নতুন কাউন্টডাউন')}</h3><label class="f">${L('Name', 'নাম')}</label><input id="cdN" class="inp sm" maxlength="30" placeholder="${L('e.g. Final exam', 'যেমন: বার্ষিক পরীক্ষা')}"><label class="f">${L('Date', 'তারিখ')}</label><input id="cdD" class="inp sm" type="date" value="${todayKey()}"><button class="btn y" id="cdOk" style="margin-top:16px">${L('Add', 'যোগ করুন')}</button>`);
+    $('#cdOk', el).onclick = () => { const n = $('#cdN', el).value.trim(), d = $('#cdD', el).value; if (!n || !d) { toast(L('Enter name and date', 'নাম ও তারিখ দিন')); return; } S.countdowns.push({ id: uid(), name: n, date: d }); save(); closeSheet(); render(); };
+  },
+  delCd(el) { confirmSheet(L('Delete this countdown?', 'কাউন্টডাউনটি মুছবেন?'), L('Delete', 'মুছুন'), () => { S.countdowns = S.countdowns.filter(c => c.id !== el.dataset.id); save(); render(); }); },
+  editAvatar() { go({ screen: 'avatar', fromSettings: true }); },
+  /* চার্ট নেভিগেশন */
+  dayNav(el) { ST.dayOff = Math.min(0, ST.dayOff + +el.dataset.d); render(); keepScroll(); },
+  monthNav(el) { ST.monthOff = Math.min(0, ST.monthOff + +el.dataset.d); render(); keepScroll(); },
+  yearNav(el) { ST.yearOff = Math.min(0, ST.yearOff + +el.dataset.d); render(); keepScroll(); },
+  weekNav(el) { ST.weekOff = Math.min(0, ST.weekOff + +el.dataset.d); render(); keepScroll(); },
+  chartTab(el) { ST.chartTab = el.dataset.t; render(); keepScroll(); },
+  addRecord(el) { recordSheet(el.dataset.day || todayKey()); },
+  logOpt(el) {
+    const l = S.logs.find(x => x.id === el.dataset.id); if (!l) return;
+    openSheet(`<h3>${esc(l.name)} · ${fmtDur(l.sec)}</h3><p class="mut" style="text-align:center">${dayKey(l.start)} ${hhmm(l.start)}</p><button class="btn r" data-a="delLog" data-id="${l.id}">${L('Delete record', 'রেকর্ড মুছুন')}</button>`);
+  },
+  delLog(el) { S.logs = S.logs.filter(l => l.id !== el.dataset.id); save(); closeSheet(); render(); },
+  /* চ্যালেঞ্জ */
+  challenge() { challengeSheet(); },
+  delChallenge() { confirmSheet(L('Remove the challenge?', 'চ্যালেঞ্জটি সরাবেন?'), L('Remove', 'সরান'), () => { S.challenge = null; save(); render(); }); },
+  /* বন্ধু */
+  async addFriend() {
+    closeAllSheets(); if (!S.token) await ensureRegistered();
+    const el = openSheet(`<h3>${L('Add friend', 'বন্ধু যোগ করুন')}</h3><p class="mut small" style="text-align:center;margin:0">${L('Your friend code', 'আপনার ফ্রেন্ড কোড')}</p>
+     <div style="text-align:center;font-size:34px;font-weight:800;letter-spacing:6px;margin:8px 0">${esc(S.code || '------')}</div>
+     <button class="btn g" data-a="copyCode" style="margin-bottom:16px">${L('Copy code', 'কোড কপি')}</button>
+     <label class="f">${L("Enter your friend's code", 'বন্ধুর কোড লিখুন')}</label><input id="fcIn" class="inp" maxlength="6" style="text-transform:uppercase;letter-spacing:4px;text-align:center" autocomplete="off">
+     <button class="btn y" id="fcOk" style="margin-top:14px">${L('Add', 'যোগ করুন')}</button>`);
+    $('#fcOk', el).onclick = async () => {
+      const code = $('#fcIn', el).value.trim().toUpperCase(); if (code.length < 6) { toast(L('Enter the 6-character code', '৬ অক্ষরের কোড লিখুন')); return; }
+      try { const j = await api('POST', '/api/friends/add', { code }); closeSheet(); toast(L('Added ', 'যুক্ত হয়েছে: ') + j.nick); friendsCache = null; V.tab = 'home'; render(); }
+      catch (e) { toast(e.message === 'not_found' ? L('Code not found', 'কোডটি পাওয়া যায়নি') : e.message === 'self' ? L("That's your own code!", 'এটি আপনারই কোড!') : L('Could not connect', 'সংযোগ হয়নি')); }
+    };
+  },
+  async copyCode() { try { await navigator.clipboard.writeText(S.code); toast(L('Copied', 'কপি হয়েছে')); } catch (e) { toast(S.code); } },
+  friendOpt(el) { const f = (friendsCache || []).find(x => x.id === el.dataset.id); if (!f) return; confirmSheet(L('Remove ', 'বন্ধুতালিকা থেকে সরাবেন: ') + f.nick + '?', L('Remove', 'সরান'), async () => { try { await api('POST', '/api/friends/remove', { id: f.id }); } catch (e) {} friendsCache = friendsCache.filter(x => x.id !== f.id); render(); }); },
+  /* সেটিংস */
+  settings() { settingsSheet(); },
+  setLang(el) { LANG = el.dataset.v; S.lang = LANG; save(); applyTheme(); closeAllSheets(); render(); },
+  tgDark() { S.dark = !S.dark; save(); applyTheme(); $('.sw[data-for="dark"]').classList.toggle('on', S.dark); },
+  tgBeep() { S.beep = !S.beep; save(); $('.sw[data-for="beep"]').classList.toggle('on', S.beep); if (S.beep) beep(); },
+  editNick() {
+    closeAllSheets(); const el = openSheet(`<h3>${L('Nickname', 'ডাকনাম')}</h3><input id="nnIn" class="inp" maxlength="15" value="${esc(S.nick)}"><button class="btn y" id="nnOk" style="margin-top:14px">${L('Save', 'সেভ')}</button>`);
+    $('#nnOk', el).onclick = () => { const v = $('#nnIn', el).value.trim(); if (!v) return; S.nick = v.slice(0, 15); save(); pushProfile(); closeSheet(); render(); };
+  },
+  exportData() {
+    const copy = JSON.parse(JSON.stringify(S)); delete copy.token; delete copy.userId; delete copy.code;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(copy, null, 1)], { type: 'application/json' })); a.download = 'studynest-backup-' + todayKey() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  },
+  importData() { importFile(); },
+  async syncNow() { toast(L('Syncing…', 'সিঙ্ক হচ্ছে…')); await pushCloud(); toast(L('Backed up to cloud', 'ক্লাউডে ব্যাকআপ হয়েছে')); },
+  signOut() {
+    confirmSheet(L('Sign out and clear data on this device?', 'সাইন-আউট করে এই ডিভাইসের ডেটা মুছবেন?'), L('Sign out', 'সাইন-আউট'), async () => {
+      if (S.google) await pushCloud(); localStorage.removeItem(KEY); S = defState(); LANG = 'bn'; applyTheme(); friendsCache = null; go({ screen: 'welcome' });
+    });
+  },
+  deleteAccount() {
+    confirmSheet(L('Delete your account and all data permanently?', 'অ্যাকাউন্ট ও সব ডেটা চিরতরে মুছবেন?'), L('Delete', 'মুছুন'), async () => {
+      try { await api('POST', '/api/delete-account', {}); } catch (e) {} localStorage.removeItem(KEY); S = defState(); LANG = 'bn'; applyTheme(); friendsCache = null; go({ screen: 'welcome' });
+    });
+  }
+};
+function keepScroll() { /* রেন্ডারের পরে স্ক্রল ঠিক রাখা সম্ভব না হলে অন্তত উপরে না যাক */ }
+
+/* ---------- সাবজেক্ট শীট ---------- */
+function subjectSheet(s) {
+  const color = s ? s.color : PALETTE[S.subjects.length % PALETTE.length];
+  const el = openSheet(`<h3>${s ? L('Edit subject', 'সাবজেক্ট বদলান') : L('New subject', 'নতুন সাবজেক্ট')}</h3>
+   <label class="f">${L('Name', 'নাম')}</label><input id="sbN" class="inp sm" maxlength="20" value="${esc(s ? s.name : '')}" placeholder="${L('e.g. Physics', 'যেমন: পদার্থবিজ্ঞান')}">
+   <label class="f">${L('Color', 'রং')}</label><div class="palette">${PALETTE.map(c => `<button style="background:${c}" class="${c === color ? 'on' : ''}" data-a="pickColor" data-c="${c}" aria-label="${c}"></button>`).join('')}</div>
+   <div class="wide" style="margin-top:8px">${s ? `<button class="btn r" id="sbDel">${L('Delete', 'মুছুন')}</button>` : ''}<button class="btn y" id="sbOk">${L('Save', 'সেভ')}</button></div>`);
+  $('#sbOk', el).onclick = () => {
+    const n = $('#sbN', el).value.trim(); if (!n) { toast(L('Enter a name', 'নাম লিখুন')); return; } const c = ($('.palette button.on', el) || {}).dataset ? $('.palette button.on', el).dataset.c : color;
+    if (s) { s.name = n; s.color = c; if (T && T.sid === s.id) { T.name = n; T.color = c; } } else S.subjects.push({ id: uid(), name: n, color: c });
+    save(); closeSheet(); if (T) mountTimerScreen(); render();
+  };
+  if (s) $('#sbDel', el).onclick = () => confirmSheet(L('Delete this subject? Past records stay.', 'সাবজেক্টটি মুছবেন? আগের রেকর্ড থাকবে।'), L('Delete', 'মুছুন'), () => { S.subjects = S.subjects.filter(x => x.id !== s.id); save(); closeAllSheets(); if (T && T.sid === s.id) { clearInterval(T.tick); T = null; stopAmbient(); } render(); });
+}
+
+/* ---------- রেকর্ড যোগ ---------- */
+function recordSheet(day) {
+  const el = openSheet(`<h3>${L('Add record', 'রেকর্ড যোগ করুন')}</h3>
+   <label class="f">${L('Subject', 'সাবজেক্ট')}</label><select id="rcS" class="inp sm">${S.subjects.map(s => `<option value="${s.id}" ${T && T.sid === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
+   <label class="f">${L('Date', 'তারিখ')}</label><input id="rcD" class="inp sm" type="date" value="${day}" max="${todayKey()}">
+   <label class="f">${L('Time studied', 'কতক্ষণ পড়েছেন')}</label><div class="wide"><input id="rcH" class="inp sm" type="number" min="0" max="23" value="0" inputmode="numeric" placeholder="h"><input id="rcM" class="inp sm" type="number" min="0" max="59" value="30" inputmode="numeric" placeholder="min"></div>
+   <div class="small mut" style="margin-top:4px">${L('hours', 'ঘণ্টা')} · ${L('minutes', 'মিনিট')}</div><button class="btn y" id="rcOk" style="margin-top:16px">${L('Save', 'সেভ')}</button>`);
+  $('#rcOk', el).onclick = () => {
+    const s = S.subjects.find(x => x.id === $('#rcS', el).value); const d = $('#rcD', el).value; const sec = ((+$('#rcH', el).value || 0) * 60 + (+$('#rcM', el).value || 0)) * 60;
+    if (!s || !d || sec < 60) { toast(L('Enter at least 1 minute', 'কমপক্ষে ১ মিনিট দিন')); return; }
+    let start = d === todayKey() ? Date.now() - sec * 1000 : parseDay(d).getTime() + 12 * 3600000;
+    if (d === todayKey() && start < parseDay(d).getTime()) start = parseDay(d).getTime();
+    S.logs.push({ id: uid(), sid: s.id, name: s.name, color: s.color, start, sec }); save(); closeSheet(); toast(L('Record added', 'রেকর্ড যোগ হয়েছে')); render();
+  };
+}
+
+/* ---------- চ্যালেঞ্জ শীট ---------- */
+function challengeSheet() {
+  const base = new Date(); let ch = { mode: 'week', start: dayKey(weekStart(base)), end: dayKey(addDays(weekStart(base), 6)), month: new Date(base.getFullYear(), base.getMonth(), 1), target: 120, custom: false };
+  const targets = [30, 60, 90, 120, 150, 180, 240, 300, 360, 480];
+  const el = openSheet('<div id="chBody"></div>', 'full');
+  const draw = () => {
+    const m = ch.month, first = (new Date(m.getFullYear(), m.getMonth(), 1).getDay() + 6) % 7, dim = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+    const names = LANG === 'bn' ? ['সো', 'ম', 'বু', 'বৃ', 'শু', 'শ', 'র'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    let cells = names.map(n => `<div class="h">${n}</div>`).join('') + '<div></div>'.repeat(first);
+    for (let d = 1; d <= dim; d++) { const k = m.getFullYear() + '-' + pad2(m.getMonth() + 1) + '-' + pad2(d); const inr = ch.start && ch.end && k >= ch.start && k <= ch.end; const edge = k === ch.start || k === ch.end; cells += `<button class="${edge ? 'edge' : inr ? 'inr' : ''}" data-day="${k}">${d}</button>`; }
+    const body = $('#chBody', el);
+    body.innerHTML = `<div class="sec" style="margin-bottom:12px"><button class="ghostIco" style="border:2px solid var(--txt)" data-a="closeSheet" aria-label="close">${IC.close.replace('<svg', '<svg width="20" height="20"')}</button><b style="font-size:20px;flex:1;margin-left:12px">${L('New challenge', 'নতুন চ্যালেঞ্জ')}</b><button class="btn y" id="chSave" style="width:auto;padding:10px 18px;font-size:15px">⚑ ${L('Save', 'সেভ')}</button></div>
+     <div style="border:2px solid var(--txt);border-radius:14px;padding:12px"><b>${L('Period', 'সময়কাল')}</b>
+      <div class="dnav"><span>${monthName(m.getMonth())} ${m.getFullYear()}</span><span style="display:flex"><button id="cPrev">‹</button><button id="cNext">›</button></span></div><div class="cal">${cells}</div>
+      <div class="chipRow"><button class="chip ${ch.mode === 'week' ? 'on' : ''}" data-m="week">${ch.mode === 'week' ? '✓ ' : ''}${L('This week', 'এই সপ্তাহ')}</button><button class="chip ${ch.mode === 'month' ? 'on' : ''}" data-m="month">${ch.mode === 'month' ? '✓ ' : ''}${L('This month', 'এই মাস')}</button><button class="chip ${ch.mode === 'custom' ? 'on' : ''}" data-m="custom">${L('Custom', 'নিজে বাছুন')}</button></div></div>
+     <div style="border:2px solid var(--txt);border-radius:14px;padding:12px;margin-top:14px"><div class="sec"><b>${L('Target Time', 'লক্ষ্যের সময়')}</b><span style="color:var(--acc);font-weight:800;font-size:13px">(${L('Average', 'গড়')}: ${fmtDur(ch.target * 60)}/${L('day', 'দিন')})</span></div>
+      <div class="picker" id="chPick" style="margin-top:8px">${targets.map(t => `<div class="${t === ch.target ? 'on' : ''}" data-t="${t}">${fmtDur(t * 60)}</div>`).join('')}</div></div>`;
+    $('#cPrev', el).onclick = () => { ch.month = new Date(m.getFullYear(), m.getMonth() - 1, 1); draw(); };
+    $('#cNext', el).onclick = () => { ch.month = new Date(m.getFullYear(), m.getMonth() + 1, 1); draw(); };
+    $$('.cal button', el).forEach(b => b.onclick = () => {
+      const k = b.dataset.day; ch.mode = 'custom';
+      if (!ch.custom || (ch.start && ch.end && ch.start !== ch.end) || !ch.start) { ch.custom = true; ch.start = k; ch.end = k; ch.picking = true; }
+      else { if (k < ch.start) { ch.end = ch.start; ch.start = k; } else ch.end = k; ch.custom = false; }
+      draw();
+    });
+    $$('.chip', el).forEach(b => b.onclick = () => {
+      ch.mode = b.dataset.m; ch.custom = false;
+      if (ch.mode === 'week') { ch.start = dayKey(weekStart(base)); ch.end = dayKey(addDays(weekStart(base), 6)); }
+      if (ch.mode === 'month') { ch.start = dayKey(new Date(base.getFullYear(), base.getMonth(), 1)); ch.end = dayKey(new Date(base.getFullYear(), base.getMonth() + 1, 0)); }
+      if (ch.mode === 'custom') { ch.custom = true; ch.start = null; ch.end = null; toast(L('Tap a start date, then an end date', 'শুরু ও শেষের তারিখে চাপ দিন')); }
+      draw();
+    });
+    const pk = $('#chPick', el); const sel = $('.on', pk); if (sel) pk.scrollTop = sel.offsetTop - pk.clientHeight / 2 + 22;
+    $$('#chPick div', el).forEach(d => d.onclick = () => { ch.target = +d.dataset.t; const y = pk.scrollTop; draw(); $('#chPick', el).scrollTop = y; });
+    $('#chSave', el).onclick = () => { if (!ch.start || !ch.end) { toast(L('Choose a period', 'সময়কাল বাছুন')); return; } S.challenge = { start: ch.start, end: ch.end, targetMin: ch.target }; save(); closeSheet(); toast(L('Challenge started!', 'চ্যালেঞ্জ শুরু!')); render(); };
+  };
+  draw();
+}
+
+/* ---------- সেটিংস শীট ---------- */
+function settingsSheet() {
+  closeAllSheets();
+  openSheet(`<h3>${L('Settings', 'সেটিংস')}</h3>
+   <div class="setRow"><span>${L('Language', 'ভাষা')}</span><span class="chipRow" style="margin:0"><button class="chip ${LANG === 'bn' ? 'on' : ''}" data-a="setLang" data-v="bn">বাংলা</button><button class="chip ${LANG === 'en' ? 'on' : ''}" data-a="setLang" data-v="en">English</button></span></div>
+   <div class="setRow"><span>${L('Dark mode', 'ডার্ক মোড')}</span><button class="sw ${S.dark ? 'on' : ''}" data-for="dark" data-a="tgDark" aria-label="dark mode"></button></div>
+   <div class="setRow"><span>${L('Alarm sound', 'অ্যালার্মের শব্দ')}</span><button class="sw ${S.beep ? 'on' : ''}" data-for="beep" data-a="tgBeep" aria-label="alarm"></button></div>
+   <button class="menuItem" data-a="editNick"><span style="flex:1">${L('Nickname', 'ডাকনাম')}</span><span class="mut">${esc(S.nick)}</span></button>
+   <button class="menuItem" data-a="editAvatar"><span style="flex:1">${L('Avatar', 'অবতার')}</span>${avatarSVG(S.avatar, 34)}</button>
+   <div class="setRow"><span>${L('Account', 'অ্যাকাউন্ট')}</span><span class="mut small">${S.google ? esc(S.email || 'Google') : L('Not signed in', 'সাইন-ইন নেই')}</span></div>
+   ${S.google ? `<button class="menuItem" data-a="syncNow">☁ ${L('Back up to cloud now', 'এখনই ক্লাউডে ব্যাকআপ')}</button>` : `<button class="menuItem" data-a="google">${IC.g}<span>${L('Sign in with Google', 'Google দিয়ে সাইন-ইন')}</span></button>`}
+   <button class="menuItem" data-a="exportData">⬇ ${L('Download backup file', 'ব্যাকআপ ফাইল নামান')}</button>
+   <button class="menuItem" data-a="importData">⬆ ${L('Restore from backup file', 'ব্যাকআপ ফাইল থেকে ফিরিয়ে আনুন')}</button>
+   <button class="menuItem" data-a="signOut" style="color:#b91c1c">${L('Sign out / clear this device', 'সাইন-আউট / ডিভাইস থেকে মুছুন')}</button>
+   <button class="menuItem" data-a="deleteAccount" style="color:#b91c1c">${L('Delete account & data', 'অ্যাকাউন্ট ও ডেটা মুছুন')}</button>`);
+}
+function importFile() {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/json,.json';
+  inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    try {
+      const j = JSON.parse(await f.text()); if (!j || !Array.isArray(j.logs) || !Array.isArray(j.subjects)) throw 0;
+      const keep = { token: S.token, userId: S.userId, code: S.code };
+      S = Object.assign(defState(), j, keep); S.onboarded = true; LANG = S.lang || 'bn'; applyTheme(); save(); await ensureRegistered(); pushProfile(); closeAllSheets(); toast(L('Data restored', 'ডেটা ফিরে এসেছে')); go({ screen: 'main', tab: 'timer' });
+    } catch (e) { toast(L('Invalid backup file', 'ব্যাকআপ ফাইলটি সঠিক নয়')); }
+  };
+  inp.click();
+}
+
+/* ---------- গ্লোবাল ইভেন্ট ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if (!el) return;
+  const fn = A[el.dataset.a]; if (fn) { if (el.dataset.a === 'editSubject') e.stopPropagation(); fn(el, e); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'nickIn') { const v = e.target.value; $('#nickCt').textContent = [...v].length + '/15'; $('#nickNext').disabled = !v.trim(); S.nick = v.slice(0, 15); }
+  if (e.target.id === 'goalIn') { S.goals = e.target.value; save(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nickIn') A.nickNext(); if (e.key === 'Escape') closeSheet(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (T && T.running) updateDial(); if (T && T.running && !wakeLock) lockScreen(true); } });
+window.addEventListener('pagehide', () => { if (T && T.running && S.token) { try { navigator.sendBeacon('/api/presence', new Blob([JSON.stringify({ token: S.token, studying: false })], { type: 'application/json' })); } catch (e) {} } });
+
+/* ---------- শুরু ---------- */
+render();
+setTimeout(() => {
+  if (V.screen !== 'splash') return;
+  if (S.onboarded) { V = { screen: 'main', tab: 'timer' }; ensureRegistered().then(ok => ok && pushProfile()); render(); }
+  else go({ screen: 'welcome' });
+}, 1300);
+</script>
+</body>
+</html>

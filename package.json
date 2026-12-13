@@ -1,0 +1,14 @@
+{
+  "name": "studynest",
+  "version": "1.0.0",
+  "description": "StudyNest - ফোকাস স্টাডি টাইমার ওয়েব অ্যাপ (টাইমার, স্টপওয়াচ, বন্ধু, চ্যালেঞ্জ, স্টাডি চার্ট)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "private": true
+}
