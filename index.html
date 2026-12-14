@@ -574,6 +574,7 @@ function vHome() {
   <div class="card"><div class="prof"><div style="width:76px">${avatarSVG(S.avatar, 76)}</div><div style="flex:1;min-width:0"><div class="nm">${esc(S.nick)}</div><div class="goalLine">${esc(S.goals) || ''}</div><div class="goalLine"></div></div></div>
    <div class="sec" style="margin-top:10px"><button class="smallBtn" data-a="challenge">+ ${L('Challenge', 'চ্যালেঞ্জ')}</button><button data-a="shareApp" style="color:var(--acc);width:30px" aria-label="share">${IC.share.replace('<svg', '<svg width="22" height="22"')}</button></div></div>
   ${chHTML}
+  <a href="https://uplcm.com/4/12487912" target="_blank" rel="noopener sponsored" style="display:block;margin-top:12px;padding:13px;border-radius:14px;background:var(--yel);color:#1b1d22;font-weight:800;text-align:center;text-decoration:none">📢 ${L('View ad', 'বিজ্ঞাপন দেখুন')}</a>
   <div class="meadow"><div class="grass"></div><div class="bob" style="position:absolute;right:20px;bottom:10px">${owl(studying ? 'read' : 'sleep', 70)}</div></div>
   <div class="card"><div class="sec"><b>${L('Friends', 'বন্ধুরা')}</b><span class="small mut">${L('Today', 'আজ')}: ${fmtDur(secOnDay(todayKey()))}</span></div>${frHTML}</div></div>`;
 }
