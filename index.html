@@ -479,7 +479,7 @@ function ensurePhone() {
       if (!num) { toast(L('Enter a Bangladeshi number (01XXXXXXXXX)', 'বাংলাদেশি নাম্বার লিখুন (01XXXXXXXXX)')); return; }
       const btn = $('#phSave', el); btn.disabled = true;
       try { if (!S.token) await ensureRegistered(); await api('POST', '/api/set-phone', { phone: num }); S.phoneOk = true; save(); closeAllSheets(); toast(L('Number saved ✓', 'নাম্বার সেভ হয়েছে ✓')); resolve(true); }
-      catch (e) { btn.disabled = false; toast(e.message === 'phone_taken' ? L('This number is already used by another account', 'এই নাম্বারটি অন্য অ্যাকাউন্টে ব্যবহৃত হয়েছে') : e.message === 'not_bd' ? L('Only Bangladeshi numbers are allowed', 'শুধু বাংলাদেশি নাম্বার চলবে') : L('Could not save, try again', 'সেভ হয়নি, আবার চেষ্টা করুন')); }
+      catch (e) { btn.disabled = false; toast(e.message === 'phone_taken' ? L('This number is already used by another account', 'এই নাম্বারটি অন্য অ্যাকাউন্টে ব্যবহৃত হয়েছে') : e.message === 'not_bd' ? L('Only Bangladeshi numbers are allowed', 'শুধু বাংলাদেশি নাম্বার চলবে') : e.message === 'not_found' || e.status === 404 ? L('Server is not updated: upload the new server.js and restart', 'সার্ভার আপডেট হয়নি: নতুন server.js আপলোড করে রিস্টার্ট করুন') : e.status === 401 ? L('Session expired: sign out and sign in with Gmail again', 'সেশন শেষ: সেটিংস থেকে সাইন-আউট করে আবার Gmail দিয়ে ঢুকুন') : L('Could not save, try again', 'সেভ হয়নি, আবার চেষ্টা করুন') + ' [' + (e.message || e.status || 'network') + ']'); }
     };
   });
 }
