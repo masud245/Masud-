@@ -213,7 +213,7 @@ const PALETTE = ['#6cc4f5', '#7de8a5', '#b8f06a', '#ffe94d', '#ff3d8b', '#ff9f43
 const defState = () => ({
   v: 1, lang: 'bn', dark: false, beep: true, onboarded: false,
   nick: '', avatar: { skin: 0, glasses: 1, hair: 1 },
-  token: '', userId: '', code: '', email: '', google: false,
+  token: '', userId: '', code: '', email: '', google: false, phoneOk: false,
   subjects: [
     { id: 's1', name: 'ভাষা', color: PALETTE[0] }, { id: 's2', name: 'গণিত', color: PALETTE[1] },
     { id: 's3', name: 'ইতিহাস', color: PALETTE[2] }, { id: 's4', name: 'বিজ্ঞান', color: PALETTE[3] },
@@ -349,10 +349,11 @@ function openSheet(html, cls = '') {
   return sheetsEl.lastElementChild;
 }
 function closeSheet() {
+  stopAlarm();
   if (!sheetsEl) return; const n = sheetsEl.children.length; if (!n) return;
   sheetsEl.lastElementChild.remove(); if (sheetsEl.lastElementChild && sheetsEl.lastElementChild.classList.contains('backdrop')) sheetsEl.lastElementChild.remove();
 }
-function closeAllSheets() { if (sheetsEl) sheetsEl.innerHTML = ''; }
+function closeAllSheets() { stopAlarm(); if (sheetsEl) sheetsEl.innerHTML = ''; }
 function openDrawer(html) {
   if (!sheetsEl) { sheetsEl = document.createElement('div'); sheetsEl.id = 'sheets'; app.appendChild(sheetsEl); }
   const w = document.createElement('div'); w.innerHTML = `<div class="backdrop" data-a="closeSheet"></div><div class="drawer">${html}</div>`;
@@ -380,7 +381,7 @@ async function ensureRegistered(idToken) {
   if (S.token && !idToken) return true;
   try {
     const j = await api('POST', '/api/register', { nick: S.nick, avatar: S.avatar, idToken });
-    S.token = j.token; S.userId = j.user.id; S.code = j.user.code; S.email = j.user.email || S.email;
+    S.token = j.token; S.userId = j.user.id; S.code = j.user.code; S.email = j.user.email || S.email; S.phoneOk = !!j.user.verified;
     if (idToken) S.google = true;
     save(); return j;
   } catch (e) { return false; }
@@ -388,7 +389,7 @@ async function ensureRegistered(idToken) {
 async function pushProfile() { if (!S.token) return; try { await api('POST', '/api/profile', { nick: S.nick, avatar: S.avatar }); } catch (e) { if (e.status === 401) { S.token = ''; save(); ensureRegistered(); } } }
 async function pushCloud() {
   if (!S.google || !S.token) return;
-  const copy = JSON.parse(JSON.stringify(S)); delete copy.token; delete copy.userId; delete copy.code;
+  const copy = JSON.parse(JSON.stringify(S)); delete copy.token; delete copy.userId; delete copy.code; delete copy.phoneOk;
   try { const j = await api('PUT', '/api/state', { state: copy }); S.cloudAt = j.at; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} } catch (e) {}
 }
 
@@ -416,22 +417,131 @@ async function googleSignIn() {
     if (!j) throw new Error('server');
     if (j.existing) { /* আগের অ্যাকাউন্ট ফিরে পাওয়া */
       const restore = () => {
-        if (j.state) { const keep = { token: S.token, userId: S.userId, code: S.code, google: true, email: S.email }; S = Object.assign(defState(), j.state, keep); }
+        if (j.state) { const keep = { token: S.token, userId: S.userId, code: S.code, google: true, email: S.email, phoneOk: S.phoneOk }; S = Object.assign(defState(), j.state, keep); }
         S.nick = j.user.nick; S.avatar = j.user.avatar; S.onboarded = true; LANG = S.lang; applyTheme(); save();
         toast(L('Welcome back!', 'স্বাগতম, আবার দেখা হলো!')); closeAllSheets(); go({ screen: 'main', tab: 'timer' });
       };
       if (!S.onboarded || !S.logs.length) { restore(); return; }
       const el = openSheet(`<h3>${L('Account found', 'অ্যাকাউন্ট পাওয়া গেছে')}</h3><p class="mut" style="line-height:1.6">${L('Restore the cloud data (replaces data on this device) or keep this device\'s data and back it up to this account?', 'ক্লাউডের ডেটা ফিরিয়ে আনবেন (এই ডিভাইসের ডেটা বদলে যাবে), নাকি এই ডিভাইসের ডেটা রেখে অ্যাকাউন্টে ব্যাকআপ করবেন?')}</p><div class="wide"><button class="btn g" id="gKeep">${L('Keep this device', 'এটাই রাখুন')}</button><button class="btn y" id="gRest">${L('Restore cloud', 'ক্লাউড থেকে আনুন')}</button></div>`);
       $('#gRest', el).onclick = restore;
-      $('#gKeep', el).onclick = () => { S.google = true; save(); pushProfile(); pushCloud(); closeAllSheets(); toast(L('Backed up', 'ব্যাকআপ হয়েছে')); render(); };
+      $('#gKeep', el).onclick = () => { S.google = true; save(); pushProfile(); pushCloud(); closeAllSheets(); toast(L('Backed up', 'ব্যাকআপ হয়েছে')); go({ screen: 'main', tab: 'timer' }); };
       return;
     }
-    if (S.onboarded) { S.google = true; save(); pushCloud(); closeAllSheets(); toast(L('Signed in: ', 'সাইন-ইন হয়েছে: ') + S.email); render(); return; }
+    if (S.onboarded) { S.google = true; save(); pushCloud(); closeAllSheets(); toast(L('Signed in: ', 'সাইন-ইন হয়েছে: ') + S.email); go({ screen: 'main', tab: 'timer' }); return; }
     toast(L('Signed in as ', 'সাইন-ইন হয়েছে: ') + (S.email || res.user.email)); go({ screen: 'nick' });
   } catch (e) {
     console.warn(e); toast(L('Sign-in failed. Please try again.', 'সাইন-ইন হয়নি, আবার চেষ্টা করুন।'));
     $$('.gbtn').forEach(b => b.disabled = false);
   }
+}
+
+/* =====================================================================
+   বাংলাদেশি ফোন ভেরিফিকেশন (Firebase Phone Auth) — শুধু একবার
+   ===================================================================== */
+function normBD(s) {
+  let d = String(s || '').replace(/[\s\-().]/g, '').replace(/[০-৯]/g, c => '০১২৩৪৫৬৭৮৯'.indexOf(c));
+  if (d.startsWith('+')) d = d.slice(1);
+  if (d.startsWith('880')) d = d.slice(3);
+  if (d.startsWith('0')) d = d.slice(1);
+  return /^1[3-9]\d{8}$/.test(d) ? '+880' + d : null;
+}
+let fbCache = null;
+async function fbLoad() {
+  if (fbCache) return fbCache;
+  const cfg = await getConfig(); if (!cfg.firebase) throw new Error('nofirebase');
+  const FV = '10.12.2';
+  const appM = await import(`https://www.gstatic.com/firebasejs/${FV}/firebase-app.js`);
+  const authM = await import(`https://www.gstatic.com/firebasejs/${FV}/firebase-auth.js`);
+  const fb = appM.getApps().length ? appM.getApp() : appM.initializeApp(cfg.firebase);
+  fbCache = { authM, auth: authM.getAuth(fb) }; return fbCache;
+}
+const fbWaitUser = (auth, authM) => new Promise(res => { const un = authM.onAuthStateChanged(auth, u => { un(); res(u); }); });
+function phoneErr(e) {
+  const c = (e && (e.code || e.message)) || '';
+  if (c === 'auth/invalid-phone-number') return L('Invalid number', 'নাম্বারটি সঠিক নয়');
+  if (c === 'auth/too-many-requests') return L('Too many attempts, try again later', 'অনেকবার চেষ্টা হয়েছে, কিছুক্ষণ পরে চেষ্টা করুন');
+  if (c === 'auth/invalid-verification-code') return L('Wrong code', 'কোডটি ভুল হয়েছে');
+  if (c === 'auth/code-expired') return L('Code expired, send again', 'কোডের মেয়াদ শেষ, আবার পাঠান');
+  if (c === 'auth/credential-already-in-use' || c === 'auth/account-exists-with-different-credential' || c === 'phone_taken') return L('This number is already used by another account', 'এই নাম্বারটি অন্য অ্যাকাউন্টে ব্যবহৃত হয়েছে');
+  if (c === 'not_bd') return L('Only Bangladeshi numbers are allowed', 'শুধু বাংলাদেশি নাম্বার চলবে');
+  if (c === 'auth/operation-not-allowed') return L('Phone sign-in is off in Firebase', 'Firebase-এ Phone সাইন-ইন চালু নেই');
+  if (c === 'auth/unauthorized-domain' || c === 'auth/captcha-check-failed') return L('This domain is not authorized in Firebase', 'এই ডোমেইন Firebase-এ অনুমোদিত নয়');
+  if (c === 'auth/popup-closed-by-user') return L('Sign-in cancelled', 'সাইন-ইন বাতিল হয়েছে');
+  return L('Verification failed, try again', 'ভেরিফিকেশন হয়নি, আবার চেষ্টা করুন');
+}
+function ensurePhone() {
+  return new Promise(resolve => { (async () => {
+    if (S.phoneOk) return resolve(true);
+    let fb; try { fb = await fbLoad(); } catch (e) { toast(L('Verification is not available now', 'ভেরিফিকেশন এখন চালু নেই')); return resolve(false); }
+    const { authM, auth } = fb; let conf = null, verifier = null;
+    const el = openSheet(`<h3>📱 ${L('Verify your phone', 'ফোন ভেরিফিকেশন')}</h3>
+     <p class="mut small" style="line-height:1.6;margin:0 0 6px">${L('To add friends, verify your Bangladeshi mobile number once. You will not be asked again.', 'বন্ধু যোগ করতে একবার আপনার বাংলাদেশি মোবাইল নাম্বার ভেরিফাই করতে হবে। এরপর আর চাইবে না।')}</p>
+     <div id="phS1"><label class="f">${L('Mobile number (Bangladesh only)', 'মোবাইল নাম্বার (শুধু বাংলাদেশ)')}</label>
+      <div style="display:flex;gap:8px;align-items:stretch"><div class="inp" style="width:auto;flex:none;display:flex;align-items:center;font-weight:800">🇧🇩 +880</div><input id="phIn" class="inp" inputmode="numeric" maxlength="14" placeholder="01XXXXXXXXX" autocomplete="tel"></div>
+      <button class="btn y" id="phSend" style="margin-top:14px">${L('Send code', 'কোড পাঠান')}</button></div>
+     <div id="phS2" style="display:none"><label class="f">${L('6-digit code (SMS)', '৬ সংখ্যার কোড (SMS)')}</label><input id="phCode" class="inp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="text-align:center;letter-spacing:8px">
+      <button class="btn y" id="phOk" style="margin-top:14px">${L('Verify', 'ভেরিফাই করুন')}</button></div><div id="phCap"></div>`);
+    const finishOk = async user => {
+      const idToken = await user.getIdToken(true);
+      try { await api('POST', '/api/verify-phone', { idToken }); } catch (e) { throw Object.assign(new Error(e.message), { code: e.message }); }
+      S.phoneOk = true; save(); closeAllSheets(); toast(L('Phone verified ✓', 'ফোন ভেরিফাই হয়েছে ✓')); resolve(true);
+    };
+    $('#phSend', el).onclick = async () => {
+      const num = normBD($('#phIn', el).value);
+      if (!num) { toast(L('Enter a Bangladeshi number (01XXXXXXXXX)', 'বাংলাদেশি নাম্বার লিখুন (01XXXXXXXXX)')); return; }
+      const btn = $('#phSend', el); btn.disabled = true;
+      try {
+        let user = auth.currentUser || await fbWaitUser(auth, authM);
+        if (!user) { const r = await authM.signInWithPopup(auth, new authM.GoogleAuthProvider()); user = r.user; }
+        if (user.phoneNumber) { await finishOk(user); return; } /* আগেই লিঙ্ক করা থাকলে */
+        if (verifier) { try { verifier.clear(); } catch (e) {} } $('#phCap', el).innerHTML = '';
+        verifier = new authM.RecaptchaVerifier(auth, $('#phCap', el), { size: 'invisible' });
+        conf = await authM.linkWithPhoneNumber(user, num, verifier);
+        $('#phS1', el).style.display = 'none'; $('#phS2', el).style.display = ''; $('#phCode', el).focus();
+        toast(L('Code sent', 'কোড পাঠানো হয়েছে'));
+      } catch (e) { console.warn(e); toast(phoneErr(e)); btn.disabled = false; if (verifier) { try { verifier.clear(); } catch (x) {} verifier = null; } }
+    };
+    $('#phOk', el).onclick = async () => {
+      const code = $('#phCode', el).value.trim(); if (!/^\d{6}$/.test(code)) { toast(L('Enter the 6-digit code', '৬ সংখ্যার কোড লিখুন')); return; }
+      const btn = $('#phOk', el); btn.disabled = true;
+      try { const r = await conf.confirm(code); await finishOk(r.user); }
+      catch (e) { console.warn(e); toast(phoneErr(e)); btn.disabled = false; }
+    };
+  })(); });
+}
+async function answerReq(id, accept) {
+  try { await api('POST', '/api/friends/respond', { id, accept }); } catch (e) { toast(L('Could not connect', 'সংযোগ হয়নি')); return; }
+  reqCache = reqCache.filter(r => r.id !== id);
+  if (accept) { friendsCache = null; toast(L('You are now friends!', 'এখন আপনারা বন্ধু!')); }
+  await fetchFriends(); if (V.screen === 'main' && V.tab === 'home' && !T) render();
+}
+
+/* =====================================================================
+   পড়া শেষে ৫ মিনিট বিরতি + বিরতি শেষে অ্যালার্ম
+   ===================================================================== */
+function breakPrompt(name) {
+  if (T || V.screen !== 'main') return;
+  openSheet(`<div style="text-align:center;font-size:46px">☕</div><h3 style="text-align:center">${L('Great job! Take a 5-minute break', 'চমৎকার! এবার ৫ মিনিট বিরতি নিন')}</h3>
+   <p class="mut" style="text-align:center;line-height:1.6;margin:0 0 14px">${esc(name)} — ${L('rest your eyes and mind. An alarm will ring when the break is over.', 'চোখ ও মাথাকে একটু বিশ্রাম দিন। বিরতি শেষ হলে অ্যালার্ম বেজে উঠবে।')}</p>
+   <div class="wide"><button class="btn g" data-a="closeSheet">${L('Not now', 'এখন না')}</button><button class="btn y" data-a="startBreak">${L('Start 5-min break', '৫ মিনিট বিরতি শুরু')}</button></div>`);
+}
+var alarmTimer = null;
+function stopAlarm() { if (alarmTimer) { clearInterval(alarmTimer); alarmTimer = null; try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {} } }
+function ringAlarm() {
+  stopAlarm();
+  const ring = () => {
+    if (S.beep && ensureAudio()) [0, .22, .44, .66].forEach((t, i) => {
+      const o = AC.createOscillator(), g = AC.createGain(); o.type = 'square'; o.frequency.value = i % 2 ? 988 : 1319;
+      g.gain.setValueAtTime(0.0001, AC.currentTime + t); g.gain.exponentialRampToValueAtTime(0.25, AC.currentTime + t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + t + 0.18);
+      o.connect(g); g.connect(AC.destination); o.start(AC.currentTime + t); o.stop(AC.currentTime + t + 0.2);
+    });
+    try { if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) {}
+  };
+  ring(); let n = 0; alarmTimer = setInterval(() => { if (++n >= 25) { stopAlarm(); return; } ring(); }, 1500); /* প্রায় ৪০ সেকেন্ড বাজবে */
+  const el = openSheet(`<div style="text-align:center;font-size:54px" class="bob">⏰</div><h3 style="text-align:center">${L('Break is over!', 'বিরতি শেষ!')}</h3>
+   <p class="mut" style="text-align:center;line-height:1.6;margin:0 0 14px">${L('Time to get back to studying.', 'এবার আবার পড়ায় ফেরার সময়।')}</p>
+   <button class="btn y" id="alStop">${L('Stop alarm', 'অ্যালার্ম বন্ধ করুন')}</button>`);
+  $('#alStop', el).onclick = () => { stopAlarm(); closeSheet(); };
 }
 
 /* =====================================================================
@@ -461,9 +571,9 @@ function vWelcome() {
    <p style="margin:26px 14px 8px;line-height:1.6">${L('StudyNest is a focus app to enjoy studying.', 'StudyNest এমন একটি ফোকাস অ্যাপ, যা পড়াশোনাকে উপভোগ্য করে তোলে।')}</p>
    <p style="margin:6px 14px 0;line-height:1.6">${L('If you have a hard time finding the motivation to study, or if you feel anxious about studying alone, this is the app for you.', 'পড়তে মন না বসলে, বা একা পড়তে গিয়ে দুশ্চিন্তা হলে — এই অ্যাপটি আপনার জন্যই।')}</p>
    </div>
-   <div class="pad" style="display:grid;gap:14px"><button class="btn y" data-a="newAcc">${L('Create new account', 'নতুন অ্যাকাউন্ট খুলুন')}</button>
-   <button class="btn b" data-a="haveAcc">${L('If you have an account', 'আগে থেকে অ্যাকাউন্ট থাকলে')}</button></div>
-   <div class="links"><button data-a="legal" data-k="privacy">${L('Privacy policy', 'প্রাইভেসি পলিসি')}</button>|<button data-a="legal" data-k="terms">${L('Terms of Use', 'ব্যবহারের শর্ত')}</button></div></div>`;
+   <div class="pad" style="display:grid;gap:14px"><button class="btn w gbtn" data-a="google" style="display:flex;gap:10px;justify-content:center;align-items:center;font-weight:700">${IC.g} ${L('Continue with Gmail', 'Gmail দিয়ে শুরু করুন')}</button>
+   </div>
+   <p class="mut small" style="text-align:center;margin:0 20px 10px;line-height:1.6">${L('Sign in with your Google (Gmail) account to open the app.', 'অ্যাপ খুলতে আপনার Google (Gmail) অ্যাকাউন্ট দিয়ে সাইন-ইন করুন।')}</p><div class="links"><button data-a="legal" data-k="privacy">${L('Privacy policy', 'প্রাইভেসি পলিসি')}</button>|<button data-a="legal" data-k="terms">${L('Terms of Use', 'ব্যবহারের শর্ত')}</button></div></div>`;
 }
 function peopleArt() {
   return `<svg width="190" height="150" viewBox="0 0 190 150" aria-hidden="true"><g stroke="#1f2937" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">
@@ -553,6 +663,7 @@ function vTimerTab() {
 /* ---------- হোম ট্যাব ---------- */
 const QUOTES = [['Every day is a new day.', 'প্রতিটি দিনই নতুন একটি শুরু।'], ['Small steps every day add up.', 'প্রতিদিনের ছোট ছোট পদক্ষেপই বড় সাফল্য আনে।'], ['Focus on progress, not perfection.', 'নিখুঁত হওয়ার চেয়ে এগিয়ে চলাই আসল।'], ['You are closer than you think.', 'আপনি যতটা ভাবছেন, লক্ষ্যের তার চেয়েও কাছে।']];
 let friendsCache = null;
+let reqCache = [];
 function vHome() {
   const q = QUOTES[new Date().getDate() % QUOTES.length];
   const ch = S.challenge; let chHTML = '';
@@ -566,8 +677,9 @@ function vHome() {
      <div class="sec small" style="margin-top:6px"><span>${fmtDur(total)} / ${fmtDur(target)} (${pct}%)</span><span class="mut">${left >= 0 ? left + L(' days left', ' দিন বাকি') : L('Finished', 'শেষ')}</span></div></div>`;
   }
   const fr = friendsCache;
-  const frHTML = fr == null ? `<div class="spinner"></div>` : fr.length === 0 ? `<p class="mut small" style="text-align:center;margin:10px 0">${L('No friends yet. Tap the add-friend icon at the top to connect with a friend code.', 'এখনো কোনো বন্ধু নেই। উপরের "বন্ধু যোগ" আইকনে চেপে ফ্রেন্ড কোড দিয়ে যুক্ত হোন।')}</p>` :
-    fr.map(f => `<div class="fr" data-a="friendOpt" data-id="${esc(f.id)}"><div>${avatarSVG(f.avatar, 44)}</div><div style="flex:1"><b>${esc(f.nick)}</b><div class="small mut"><i class="dot ${f.studying ? 'on' : ''}"></i>${f.studying ? L('Studying', 'পড়ছে') + (f.subject ? ' · ' + esc(f.subject) : '') : L('Offline', 'অফলাইন')}</div></div><div class="small mut">${L('Today', 'আজ')} ${fmtDur(f.todayMin * 60)}</div></div>`).join('');
+  const reqHTML = reqCache.length ? `<div style="margin:10px 0 2px"><b>📩 ${L('Friend requests', 'বন্ধুত্বের অনুরোধ')} (${reqCache.length})</b></div>` + reqCache.map(r => `<div class="fr"><div>${avatarSVG(r.avatar, 44)}</div><div style="flex:1;min-width:0"><b>${esc(r.nick)}</b><div class="small mut">ID: ${esc(r.code)}</div></div><button class="smallBtn" data-a="reqOk" data-id="${esc(r.id)}" style="background:var(--yel);font-weight:800">${L('Accept', 'গ্রহণ')}</button><button class="smallBtn" data-a="reqNo" data-id="${esc(r.id)}">${L('Decline', 'বাদ')}</button></div>`).join('') + '<div style="height:8px"></div>' : '';
+  const frHTML = fr == null ? `<div class="spinner"></div>` : fr.length === 0 ? `<p class="mut small" style="text-align:center;margin:10px 0">${L('No friends yet. Tap the add-friend icon at the top and search by ID or mobile number.', 'এখনো কোনো বন্ধু নেই। উপরের "বন্ধু যোগ" আইকনে চেপে ID বা মোবাইল নাম্বার দিয়ে খুঁজুন।')}</p>` :
+    fr.map(f => `<div class="fr"><div>${avatarSVG(f.avatar, 44)}</div><div style="flex:1"><b>${esc(f.nick)}</b><div class="small mut"><i class="dot ${f.studying ? 'on' : ''}"></i>${f.studying ? L('Studying', 'পড়ছে') + (f.subject ? ' · ' + esc(f.subject) : '') : L('Offline', 'অফলাইন')}</div></div><div class="small mut">${L('Today', 'আজ')} ${fmtDur(f.todayMin * 60)}</div></div>`).join('');
   const studying = T && T.running;
   return `<div class="pageHead"><h1>${L('Home', 'হোম')}</h1><div class="row" style="gap:8px"><button class="icoBtn" data-a="addFriend" aria-label="add friend">${IC.addUser}</button><button class="icoBtn" data-a="menu" aria-label="menu">${IC.menu}</button></div></div>
   <div class="scroll" style="padding-bottom:90px"><p class="quote">${L(q[0], q[1])}</p>
@@ -576,11 +688,12 @@ function vHome() {
   ${chHTML}
   <button type="button" id="rewardBtn" style="display:block;width:100%;margin-top:12px;padding:13px;border-radius:14px;background:var(--yel);color:#1b1d22;font-weight:800">🎁 ফ্রি প্রিমিয়াম প্যাক আনলক করুন</button>
   <div class="meadow"><div class="grass"></div><div class="bob" style="position:absolute;right:20px;bottom:10px">${owl(studying ? 'read' : 'sleep', 70)}</div></div>
-  <div class="card"><div class="sec"><b>${L('Friends', 'বন্ধুরা')}</b><span class="small mut">${L('Today', 'আজ')}: ${fmtDur(secOnDay(todayKey()))}</span></div>${frHTML}</div></div>`;
+  <div class="card"><div class="sec"><b>${L('Friends', 'বন্ধুরা')}</b><span class="small mut">${L('Today', 'আজ')}: ${fmtDur(secOnDay(todayKey()))}</span></div>${reqHTML}${frHTML}</div></div>`;
 }
 async function fetchFriends() {
   if (!S.token) { await ensureRegistered(); }
   try { const j = await api('GET', '/api/friends?day=' + todayKey()); friendsCache = j.friends; } catch (e) { if (friendsCache == null) friendsCache = []; }
+  try { const r = await api('GET', '/api/friends/requests'); reqCache = r.requests || []; } catch (e) {}
   if (V.screen === 'main' && V.tab === 'home' && !T) { const sc = $('.scroll'); const y = sc ? sc.scrollTop : 0; app.innerHTML = vMain(); const n = $('.scroll'); if (n) n.scrollTop = y; }
 }
 async function fetchMembers() {
@@ -717,11 +830,12 @@ let wakeLock = null;
 async function lockScreen(on) { try { if (on && navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen'); else if (wakeLock) { await wakeLock.release(); wakeLock = null; } } catch (e) {} }
 function runToggle() {
   if (!T) return;
-  if (T.running) { T.acc += Date.now() - T.t0; T.running = false; clearInterval(T.tick); T.tick = null; clearInterval(T.hb); setPresence(false); lockScreen(false); }
+  if (T.running) { T.acc += Date.now() - T.t0; T.running = false; clearInterval(T.tick); T.tick = null; clearTimeout(T.endT); clearInterval(T.hb); setPresence(false); lockScreen(false); }
   else {
     if (T.mode === 'timer' && T.acc >= T.setMin * 60000) T.acc = 0;
     if (!T.session) T.session = Date.now();
     T.t0 = Date.now(); T.running = true; T.tick = setInterval(updateDial, 250);
+    if (T.mode === 'timer') T.endT = setTimeout(updateDial, Math.max(0, T.setMin * 60000 - T.acc) + 40); /* ব্যাকগ্রাউন্ডেও সময়মতো শেষ */
     setPresence(true); T.hb = setInterval(() => setPresence(true), 30000); lockScreen(true);
     if ('Notification' in window && Notification.permission === 'default') { try { Notification.requestPermission(); } catch (e) {} }
     ensureAudio();
@@ -731,14 +845,16 @@ function runToggle() {
 function finishTimer(auto) {
   if (!T) return; const el = elapsedMs() ; const full = T.mode === 'timer' ? Math.min(el, T.setMin * 60000) : el; const sec = Math.round(full / 1000);
   const wasBreak = T.isBreak, name = T.name, sid = T.sid, color = T.color, start = T.session || Date.now() - el;
-  clearInterval(T.tick); clearInterval(T.hb); lockScreen(false); stopAmbient(); document.title = 'StudyNest – ফোকাস স্টাডি টাইমার';
+  clearTimeout(T.endT); clearInterval(T.tick); clearInterval(T.hb); lockScreen(false); stopAmbient(); document.title = 'StudyNest – ফোকাস স্টাডি টাইমার';
   T = null; $('#tscreen') && $('#tscreen').remove();
   let msg;
   if (!wasBreak && sec >= 30) { S.logs.push({ id: uid(), sid, name, color, start, sec }); save(); msg = L('Saved: ', 'সেভ হয়েছে: ') + name + ' ' + fmtDur(sec); }
   else if (wasBreak) msg = L('Break is over!', 'বিরতি শেষ!'); else msg = L('Too short to save (under 30s).', '৩০ সেকেন্ডের কম, তাই সেভ হয়নি।');
-  if (auto) { beep(); try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); if ('Notification' in window && Notification.permission === 'granted' && document.hidden) new Notification('StudyNest', { body: auto && wasBreak ? msg : L('Time is up! ', 'সময় শেষ! ') + msg }); } catch (e) {} }
+  if (auto) { if (!wasBreak) beep(); try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); if ('Notification' in window && Notification.permission === 'granted' && document.hidden) new Notification('StudyNest', { body: auto && wasBreak ? msg : L('Time is up! ', 'সময় শেষ! ') + msg }); } catch (e) {} }
   setPresence(false); toast(auto ? L('Time is up! ', 'সময় শেষ! ') + msg : msg);
   render();
+  if (wasBreak) { if (auto) ringAlarm(); }                    /* বিরতি শেষ → অ্যালার্ম */
+  else if (sec >= 30) setTimeout(() => breakPrompt(name), 500); /* পড়া শেষ → ৫ মিনিট বিরতি নিতে বলা */
 }
 
 /* ---------- অ্যাম্বিয়েন্ট সাউন্ড (WebAudio দিয়ে তৈরি) ---------- */
@@ -807,7 +923,7 @@ const A = {
   },
   setAmb(el) { playAmbient(el.dataset.v); closeSheet(); mountTimerScreen(); },
   menu() {
-    openDrawer(`<button class="menuItem" data-a="settings">⚙ ${L('Settings', 'সেটিংস')}</button><button class="menuItem" data-a="howto">⚑ ${L('How to use the app', 'কীভাবে ব্যবহার করবেন')}</button><button class="menuItem" data-a="addFriend">👤 ${L('Add friend', 'বন্ধু যোগ করুন')}</button><button class="menuItem" data-a="shareApp">↗ ${L('Share App', 'অ্যাপ শেয়ার')}</button><button class="menuItem" data-a="about">ⓘ ${L('About ads', 'বিজ্ঞাপন সম্পর্কে')}</button>
+    openDrawer(`<button class="menuItem" data-a="settings">⚙ ${L('Settings', 'সেটিংস')}</button><button class="menuItem" data-a="howto">⚑ ${L('How to use the app', 'কীভাবে ব্যবহার করবেন')}</button><button class="menuItem" data-a="addFriend">👤 ${L('Add friend', 'বন্ধু যোগ করুন')}</button><button class="menuItem" data-a="shareApp">↗ ${L('Share App', 'অ্যাপ শেয়ার')}</button><button class="menuItem" data-a="ad">📢 ${L('Advertisement', 'বিজ্ঞাপন')}</button>
      <div class="foot"><button data-a="legal" data-k="privacy">${L('Privacy policy', 'প্রাইভেসি')}</button><button data-a="legal" data-k="terms">${L('Terms of Use', 'শর্তাবলি')}</button><button data-a="legal" data-k="lic">${L('Licenses', 'লাইসেন্স')}</button></div>`);
   },
   hideTip(el) { S.tips[el.dataset.k] = 1; save(); render(); },
@@ -818,13 +934,13 @@ const A = {
      <li>${L('Drag the dial to set minutes (or tap the number to type), then press Start. Use Stopwatch to count up.', 'ডায়াল টেনে মিনিট ঠিক করুন (বা সংখ্যায় চেপে লিখুন), তারপর "শুরু" চাপুন। উপরে গণনার জন্য স্টপওয়াচ ব্যবহার করুন।')}</li>
      <li>${L('Press Done to save the record. Sessions under 30 seconds are not saved.', '"শেষ" চাপলে রেকর্ড সেভ হয়। ৩০ সেকেন্ডের কম হলে সেভ হয় না।')}</li>
      <li>${L('My page shows charts, to-dos, countdowns and your time log.', 'আমার পেজে চার্ট, টু-ডু, কাউন্টডাউন ও টাইম লগ দেখা যায়।')}</li>
-     <li>${L('Home lets you set a challenge and see friends studying. Share your friend code to connect.', 'হোমে চ্যালেঞ্জ সেট করা যায় ও বন্ধুদের দেখা যায়। ফ্রেন্ড কোড শেয়ার করে যুক্ত হোন।')}</li></ol><button class="btn y" data-a="closeSheet">${L('Got it', 'বুঝেছি')}</button>`);
+     <li>${L('Home lets you set a challenge and see friends studying. Add friends by their ID or mobile number — they become friends once they accept.', 'হোমে চ্যালেঞ্জ সেট করা যায় ও বন্ধুদের দেখা যায়। বন্ধুর ID বা মোবাইল নাম্বার দিয়ে অনুরোধ পাঠান — সে গ্রহণ করলেই বন্ধু হবেন।')}</li></ol><button class="btn y" data-a="closeSheet">${L('Got it', 'বুঝেছি')}</button>`);
   },
   about() { closeAllSheets(); openSheet(`<h3>${L('About ads', 'বিজ্ঞাপন সম্পর্কে')}</h3><p style="line-height:1.7">${L('StudyNest has no ads and does not sell your data.', 'StudyNest-এ কোনো বিজ্ঞাপন নেই এবং আপনার ডেটা বিক্রি করা হয় না।')}</p><button class="btn y" data-a="closeSheet">${L('OK', 'ঠিক আছে')}</button>`); },
   legal(el) {
     const k = el.dataset.k; closeAllSheets();
     const txt = {
-      privacy: [L('Privacy policy', 'প্রাইভেসি পলিসি'), L('Your study records, tasks and goals are stored on your device. If you connect with friends, only your nickname, avatar, current study status and today\'s study time are shared with them through our server. If you sign in with Google, a backup of your data is stored for restoring on another device. You can delete your data any time from Settings.', 'আপনার পড়ার রেকর্ড, টাস্ক ও লক্ষ্য আপনার ডিভাইসেই থাকে। বন্ধুদের সাথে যুক্ত হলে শুধু ডাকনাম, অবতার, বর্তমান পড়ার অবস্থা ও আজকের পড়ার সময় আমাদের সার্ভারের মাধ্যমে তাদের দেখানো হয়। Google দিয়ে সাইন-ইন করলে অন্য ডিভাইসে ফিরে পাওয়ার জন্য ডেটার ব্যাকআপ রাখা হয়। সেটিংস থেকে যেকোনো সময় ডেটা মুছতে পারবেন।')],
+      privacy: [L('Privacy policy', 'প্রাইভেসি পলিসি'), L('Your study records, tasks and goals are stored on your device. If you connect with friends, only your nickname, avatar, current study status and today\'s study time are shared with them through our server. If you sign in with Google, a backup of your data is stored for restoring on another device. You can delete your data any time from Settings. If you verify a mobile number to add friends, it is stored on our server only so friends can find you by number.', 'আপনার পড়ার রেকর্ড, টাস্ক ও লক্ষ্য আপনার ডিভাইসেই থাকে। বন্ধুদের সাথে যুক্ত হলে শুধু ডাকনাম, অবতার, বর্তমান পড়ার অবস্থা ও আজকের পড়ার সময় আমাদের সার্ভারের মাধ্যমে তাদের দেখানো হয়। Google দিয়ে সাইন-ইন করলে অন্য ডিভাইসে ফিরে পাওয়ার জন্য ডেটার ব্যাকআপ রাখা হয়। সেটিংস থেকে যেকোনো সময় ডেটা মুছতে পারবেন। বন্ধু যোগ করতে মোবাইল নাম্বার ভেরিফাই করলে সেটি শুধু নাম্বার দিয়ে বন্ধু খোঁজার জন্য আমাদের সার্ভারে রাখা হয়।')],
       terms: [L('Terms of Use', 'ব্যবহারের শর্ত'), L('Use StudyNest respectfully. Do not use inappropriate nicknames or try to disrupt the service. The app is provided as-is, without warranty.', 'StudyNest সম্মানের সাথে ব্যবহার করুন। অশোভন ডাকনাম ব্যবহার বা সার্ভিসে বাধা সৃষ্টির চেষ্টা করবেন না। অ্যাপটি "যেমন আছে" ভিত্তিতে, কোনো ওয়ারেন্টি ছাড়া দেওয়া হয়।')],
       lic: [L('Licenses', 'লাইসেন্স'), L('Built with plain HTML, CSS and JavaScript. Fonts: Nunito and Hind Siliguri (SIL Open Font License). Mascot and avatars are original artwork.', 'সাধারণ HTML, CSS ও JavaScript দিয়ে তৈরি। ফন্ট: Nunito ও Hind Siliguri (SIL Open Font License)। মাসকট ও অবতার মৌলিক ডিজাইন।')]
     }[k];
@@ -873,19 +989,47 @@ const A = {
   /* বন্ধু */
   async addFriend() {
     closeAllSheets(); if (!S.token) await ensureRegistered();
-    const el = openSheet(`<h3>${L('Add friend', 'বন্ধু যোগ করুন')}</h3><p class="mut small" style="text-align:center;margin:0">${L('Your friend code', 'আপনার ফ্রেন্ড কোড')}</p>
+    if (!S.phoneOk) { const ok = await ensurePhone(); if (!ok) return; } /* ফোন ভেরিফিকেশন — শুধু প্রথমবার */
+    const el = openSheet(`<h3>${L('Add friend', 'বন্ধু যোগ করুন')}</h3><p class="mut small" style="text-align:center;margin:0">${L('Your ID', 'আপনার ID')}</p>
      <div style="text-align:center;font-size:34px;font-weight:800;letter-spacing:6px;margin:8px 0">${esc(S.code || '------')}</div>
-     <button class="btn g" data-a="copyCode" style="margin-bottom:16px">${L('Copy code', 'কোড কপি')}</button>
-     <label class="f">${L("Enter your friend's code", 'বন্ধুর কোড লিখুন')}</label><input id="fcIn" class="inp" maxlength="6" style="text-transform:uppercase;letter-spacing:4px;text-align:center" autocomplete="off">
-     <button class="btn y" id="fcOk" style="margin-top:14px">${L('Add', 'যোগ করুন')}</button>`);
-    $('#fcOk', el).onclick = async () => {
-      const code = $('#fcIn', el).value.trim().toUpperCase(); if (code.length < 6) { toast(L('Enter the 6-character code', '৬ অক্ষরের কোড লিখুন')); return; }
-      try { const j = await api('POST', '/api/friends/add', { code }); closeSheet(); toast(L('Added ', 'যুক্ত হয়েছে: ') + j.nick); friendsCache = null; V.tab = 'home'; render(); }
-      catch (e) { toast(e.message === 'not_found' ? L('Code not found', 'কোডটি পাওয়া যায়নি') : e.message === 'self' ? L("That's your own code!", 'এটি আপনারই কোড!') : L('Could not connect', 'সংযোগ হয়নি')); }
+     <button class="btn g" data-a="copyCode" style="margin-bottom:12px">${L('Copy ID', 'ID কপি')}</button>
+     <label class="f">${L("Friend's ID or mobile number", 'বন্ধুর ID বা মোবাইল নাম্বার')}</label><input id="fsIn" class="inp" maxlength="16" placeholder="ABC123 / 01XXXXXXXXX" autocomplete="off">
+     <button class="btn y" id="fsGo" style="margin-top:12px">${L('Search', 'খুঁজুন')}</button><div id="fsRes" style="margin-top:14px"></div>`);
+    const res = $('#fsRes', el);
+    const showFound = j => {
+      const u = j.user, r = j.relation;
+      const act = r === 'none' ? `<button class="btn y" id="fsSend">${L('Send friend request', 'বন্ধুত্বের অনুরোধ পাঠান')}</button>`
+        : r === 'received' ? `<button class="btn y" id="fsSend">${L('Accept request', 'অনুরোধ গ্রহণ করুন')}</button>`
+        : `<p class="mut small" style="text-align:center;margin:0">${r === 'friend' ? L('Already your friend', 'আগে থেকেই বন্ধু') : r === 'sent' ? L('Request sent — waiting for them to accept', 'অনুরোধ পাঠানো হয়েছে — তার গ্রহণের অপেক্ষা') : L("That's you!", 'এটি আপনিই!')}</p>`;
+      res.innerHTML = `<div class="fr" style="border:0"><div>${avatarSVG(u.avatar, 56)}</div><div style="flex:1;min-width:0"><b style="font-size:18px">${esc(u.nick)}</b><div class="small mut">ID: <b>${esc(u.code)}</b></div></div></div><div style="margin-top:8px">${act}</div>`;
+      const sb = $('#fsSend', res); if (!sb) return;
+      sb.onclick = async () => {
+        sb.disabled = true;
+        try {
+          const k = await api('POST', '/api/friends/request', { code: u.code });
+          if (k.status === 'accepted') { toast(L('You are now friends with ', 'এখন বন্ধু: ') + k.nick); friendsCache = null; closeAllSheets(); V.tab = 'home'; render(); }
+          else { toast(L('Request sent', 'অনুরোধ পাঠানো হয়েছে')); showFound({ user: u, relation: k.status === 'already' ? 'friend' : 'sent' }); }
+        } catch (e) { sb.disabled = false; friendErr(e); }
+      };
     };
+    const friendErr = e => {
+      if (e.message === 'phone_required') { S.phoneOk = false; save(); closeAllSheets(); A.addFriend(); return; }
+      toast(e.message === 'not_found' ? L('No one found', 'কাউকে পাওয়া যায়নি') : e.message === 'self' ? L("That's you!", 'এটি আপনিই!') : e.message === 'slow_down' ? L('Too many searches, wait a minute', 'অনেকবার খোঁজা হয়েছে, এক মিনিট পরে চেষ্টা করুন') : e.message === 'too_many' ? L('Too many pending requests', 'তার অনেক অনুরোধ জমে আছে') : L('Could not connect', 'সংযোগ হয়নি'));
+    };
+    const go_ = async () => {
+      const q = $('#fsIn', el).value.trim(); if (!q) return; res.innerHTML = '<div class="spinner"></div>';
+      try { showFound(await api('POST', '/api/friends/search', { q })); } catch (e) { res.innerHTML = ''; friendErr(e); }
+    };
+    $('#fsGo', el).onclick = go_;
+    $('#fsIn', el).addEventListener('keydown', ev => { if (ev.key === 'Enter') go_(); });
   },
   async copyCode() { try { await navigator.clipboard.writeText(S.code); toast(L('Copied', 'কপি হয়েছে')); } catch (e) { toast(S.code); } },
-  friendOpt(el) { const f = (friendsCache || []).find(x => x.id === el.dataset.id); if (!f) return; confirmSheet(L('Remove ', 'বন্ধুতালিকা থেকে সরাবেন: ') + f.nick + '?', L('Remove', 'সরান'), async () => { try { await api('POST', '/api/friends/remove', { id: f.id }); } catch (e) {} friendsCache = friendsCache.filter(x => x.id !== f.id); render(); }); },
+  async reqOk(el) { await answerReq(el.dataset.id, true); },
+  async reqNo(el) { await answerReq(el.dataset.id, false); },
+  /* বিজ্ঞাপন (৩-ডট মেনু) */
+  ad() { closeAllSheets(); if (window.__showAd) window.__showAd(); },
+  /* পড়া শেষে ৫ মিনিট বিরতি */
+  startBreak() { closeAllSheets(); openTimer(null, { isBreak: true, min: 5 }); if (T) { T.mode = 'timer'; T.setMin = 5; runToggle(); } },
   /* সেটিংস */
   settings() { settingsSheet(); },
   setLang(el) { LANG = el.dataset.v; S.lang = LANG; save(); applyTheme(); closeAllSheets(); render(); },
@@ -1030,7 +1174,7 @@ window.addEventListener('pagehide', () => { if (T && T.running && S.token) { try
 render();
 setTimeout(() => {
   if (V.screen !== 'splash') return;
-  if (S.onboarded) { V = { screen: 'main', tab: 'timer' }; ensureRegistered().then(ok => ok && pushProfile()); render(); }
+  if (S.onboarded && S.google) { V = { screen: 'main', tab: 'timer' }; ensureRegistered().then(ok => ok && pushProfile()); render(); }
   else go({ screen: 'welcome' });
 }, 1300);
 </script>
@@ -1121,6 +1265,10 @@ setTimeout(() => {
     if(left<=0){set('rw_until',Date.now()+864e5);left=0;apply();draw()}
     else draw('আর '+Math.ceil(left/1000).toLocaleString('bn-BD')+' সেকেন্ড বাকি। আবার বিজ্ঞাপন খুলুন।');
   });
+  window.__showAd=function(){
+    if(!open_()){left=left||NEED;running=true;awayAt=0;draw();$('rw').hidden=false}
+    window.open(AD,'_blank','noopener');
+  };
   apply(); setInterval(function(){apply();if(!open_())stop()},60000);
 })();
 </script>

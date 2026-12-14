@@ -21,22 +21,16 @@ const DB_FILE = path.join(ROOT, 'db.json');
  * Authentication → Sign-in method → Google চালু থাকতে হবে।
  * ------------------------------------------------------------------ */
 const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyBgDjVOrR6i67h4K1iEP3SMLYxZXFWBWF4",
-  authDomain: "studyzone-a067d.firebaseapp.com",
-  projectId: "studyzone-a067d",
-  storageBucket: "studyzone-a067d.firebasestorage.app",
-  messagingSenderId: "62094262813",
-  appId: "1:62094262813:web:f01a6597b895a19f103cf4",
-  measurementId: "G-9ESGH43D46"
+  apiKey: "AIzaSyBglu7FgtGCBeAJgsFcxOV0fL9w8-ztY8o",
+  authDomain: "studynest-2fb1f.firebaseapp.com",
+  projectId: "studynest-2fb1f",
+  storageBucket: "studynest-2fb1f.firebasestorage.app",
+  messagingSenderId: "1054340029383",
+  appId: "1:1054340029383:web:bcef6f1bf742336bf917e2",
+  measurementId: "G-4VNJZ11BC9"
 };
-/* উদাহরণ:
-const FIREBASE_CONFIG = {
-  apiKey: "AIza....",
-  authDomain: "your-app.firebaseapp.com",
-  projectId: "your-app",
-  appId: "1:123:web:abc"
-};
-*/
+/* Firebase Console → Authentication → Sign-in method এ চালু থাকতে হবে: Google ও Phone।
+   Authentication → Settings → Authorized domains এ আপনার সাইটের ডোমেইন যোগ করুন। */
 
 const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#ffd93d"/><path d="M14 40c0-14 8-22 18-22s18 8 18 22c0 8-8 14-18 14S14 48 14 40z" fill="#9b6b43"/><path d="M20 42c0-8 5-13 12-13s12 5 12 13c0 6-5 10-12 10s-12-4-12-10z" fill="#f6e2bd"/><path d="M16 22l6 6-9 2zM48 22l-6 6 9 2z" fill="#9b6b43"/><circle cx="25" cy="31" r="7" fill="#fff"/><circle cx="39" cy="31" r="7" fill="#fff"/><circle cx="26" cy="32" r="3.4" fill="#1f2937"/><circle cx="38" cy="32" r="3.4" fill="#1f2937"/><path d="M29.5 37h5l-2.5 4z" fill="#f59e0b"/></svg>`;
 
@@ -69,7 +63,36 @@ function cleanAvatar(a) {
   const i = (v, lo, hi, d) => { v = parseInt(v, 10); return v >= lo && v <= hi ? v : d; };
   return { skin: i(a.skin, 0, 4, 0), glasses: i(a.glasses, 1, 7, 1), hair: i(a.hair, 1, 37, 1) };
 }
-const pubUser = u => ({ id: u.id, code: u.code, nick: u.nick, avatar: u.avatar, email: u.email || '' });
+const pubUser = u => ({ id: u.id, code: u.code, nick: u.nick, avatar: u.avatar, email: u.email || '', verified: !!u.phone });
+
+/* বাংলাদেশি মোবাইল নাম্বার → +8801XXXXXXXXX (না মিললে null) */
+function normBD(s) {
+  let d = String(s == null ? '' : s).replace(/[\s\-().]/g, '').replace(/[\u09e6-\u09ef]/g, c => String(c.charCodeAt(0) - 0x09e6));
+  if (d.startsWith('+')) d = d.slice(1);
+  if (d.startsWith('880')) d = d.slice(3);
+  if (d.startsWith('0')) d = d.slice(1);
+  return /^1[3-9]\d{8}$/.test(d) ? '+880' + d : null;
+}
+const reqList = u => (u.requests = Array.isArray(u.requests) ? u.requests : []);
+const friendList = u => (u.friends = Array.isArray(u.friends) ? u.friends : []);
+const findByCode = c => Object.values(db.users).find(u => u.code === c) || null;
+function relation(me, f) {
+  if (f.id === me.id) return 'self';
+  if (friendList(me).includes(f.id)) return 'friend';
+  if (reqList(f).includes(me.id)) return 'sent';
+  if (reqList(me).includes(f.id)) return 'received';
+  return 'none';
+}
+function makeFriends(a, b) {
+  if (!friendList(a).includes(b.id)) a.friends.push(b.id);
+  if (!friendList(b).includes(a.id)) b.friends.push(a.id);
+  a.requests = reqList(a).filter(x => x !== b.id);
+  b.requests = reqList(b).filter(x => x !== a.id);
+}
+/* বন্ধু খোঁজার রেট লিমিট (ইউজার প্রতি মিনিটে ২০ বার) */
+const searchHits = new Map();
+setInterval(() => searchHits.clear(), 60000).unref();
+const searchLimited = id => { const n = (searchHits.get(id) || 0) + 1; searchHits.set(id, n); return n > 20; };
 const isStudying = u => !!(u.presence && u.presence.studying && Date.now() - u.presence.ts < 90000);
 
 /* সিম্পল রেট লিমিট (IP প্রতি মিনিটে ১২০ রিকোয়েস্ট) */
@@ -105,7 +128,7 @@ async function verifyFirebase(idToken) {
   });
   const j = await r.json();
   if (!r.ok || !j.users || !j.users[0]) throw new Error('invalid token');
-  return { uid: j.users[0].localId, email: j.users[0].email || '', name: j.users[0].displayName || '' };
+  return { uid: j.users[0].localId, email: j.users[0].email || '', name: j.users[0].displayName || '', phone: j.users[0].phoneNumber || '' };
 }
 
 /* ---------------- API ---------------- */
@@ -128,7 +151,8 @@ async function api(req, res, url) {
   if (route === 'POST /api/register') {
     const nick = cleanStr(body.nick, 15) || 'Student';
     const avatar = cleanAvatar(body.avatar);
-    if (body.idToken) {
+    if (!body.idToken) return send(res, 401, { error: 'google_required' }); /* শুধু Gmail দিয়ে অ্যাকাউন্ট */
+    {
       const info = await verifyFirebase(body.idToken);
       let u = Object.values(db.users).find(x => x.uid === info.uid);
       if (u) return send(res, 200, { token: u.token, user: pubUser(u), state: u.state || null, existing: true });
@@ -136,9 +160,6 @@ async function api(req, res, url) {
       db.users[u.id] = u; saveDb();
       return send(res, 200, { token: u.token, user: pubUser(u), state: null, existing: false });
     }
-    const u = { id: rid(6), token: rid(24), email: '', code: newCode(), nick, avatar, friends: [], created: Date.now() };
-    db.users[u.id] = u; saveDb();
-    return send(res, 200, { token: u.token, user: pubUser(u), state: null, existing: false });
   }
 
   if (route === 'POST /api/google-lookup') { /* নতুন অ্যাকাউন্ট খোলার আগে দেখা: এই Google অ্যাকাউন্ট আগে থেকে আছে কিনা */
@@ -171,7 +192,7 @@ async function api(req, res, url) {
 
   if (route === 'GET /api/friends') {
     const day = cleanStr(url.searchParams.get('day'), 10);
-    const out = me.friends.map(id => db.users[id]).filter(Boolean).map(f => ({
+    const out = friendList(me).map(id => db.users[id]).filter(Boolean).map(f => ({
       id: f.id, nick: f.nick, avatar: f.avatar,
       studying: isStudying(f),
       subject: isStudying(f) ? f.presence.subject : '',
@@ -181,20 +202,56 @@ async function api(req, res, url) {
     return send(res, 200, { friends: out });
   }
 
-  if (route === 'POST /api/friends/add') {
-    const code = cleanStr(body.code, 6).toUpperCase();
-    const f = Object.values(db.users).find(u => u.code === code);
-    if (!f) return send(res, 404, { error: 'not_found' });
-    if (f.id === me.id) return send(res, 400, { error: 'self' });
-    if (!me.friends.includes(f.id)) me.friends.push(f.id);
-    if (!f.friends.includes(me.id)) f.friends.push(me.id); /* দুই পক্ষেই বন্ধু */
-    saveDb(); return send(res, 200, { ok: true, nick: f.nick });
+  /* ---- ফোন ভেরিফিকেশন (শুধু বাংলাদেশি নাম্বার, একবারই) ---- */
+  if (route === 'POST /api/verify-phone') {
+    if (!me.uid) return send(res, 403, { error: 'google_only' });
+    const info = await verifyFirebase(body.idToken);
+    if (info.uid !== me.uid) return send(res, 403, { error: 'mismatch' });
+    const phone = normBD(info.phone);
+    if (!phone) return send(res, 400, { error: 'not_bd' });
+    if (Object.values(db.users).some(u => u.id !== me.id && u.phone === phone)) return send(res, 409, { error: 'phone_taken' });
+    me.phone = phone; saveDb();
+    return send(res, 200, { ok: true });
   }
 
-  if (route === 'POST /api/friends/remove') {
-    me.friends = me.friends.filter(id => id !== body.id);
-    const f = db.users[body.id]; if (f) f.friends = f.friends.filter(id => id !== me.id);
-    saveDb(); return send(res, 200, { ok: true });
+  /* ---- বন্ধু: খোঁজা (ID বা ফোন নাম্বার), অনুরোধ, গ্রহণ। একবার বন্ধু হলে আর মোছা যায় না ---- */
+  if (route === 'POST /api/friends/search') {
+    if (!me.phone) return send(res, 403, { error: 'phone_required' });
+    if (searchLimited(me.id)) return send(res, 429, { error: 'slow_down' });
+    const q = cleanStr(body.q, 20);
+    const ph = normBD(q);
+    const f = ph ? Object.values(db.users).find(u => u.phone === ph) : findByCode(q.toUpperCase());
+    if (!f) return send(res, 404, { error: 'not_found' });
+    return send(res, 200, { user: { code: f.code, nick: f.nick, avatar: f.avatar }, relation: relation(me, f) });
+  }
+
+  if (route === 'POST /api/friends/request') {
+    if (!me.phone) return send(res, 403, { error: 'phone_required' });
+    const f = findByCode(cleanStr(body.code, 6).toUpperCase());
+    if (!f) return send(res, 404, { error: 'not_found' });
+    const r = relation(me, f);
+    if (r === 'self') return send(res, 400, { error: 'self' });
+    if (r === 'friend') return send(res, 200, { ok: true, status: 'already', nick: f.nick });
+    if (r === 'sent') return send(res, 200, { ok: true, status: 'sent', nick: f.nick });
+    if (r === 'received') { makeFriends(me, f); saveDb(); return send(res, 200, { ok: true, status: 'accepted', nick: f.nick }); } /* সে আগেই পাঠিয়েছিল */
+    if (reqList(f).length >= 100) return send(res, 429, { error: 'too_many' });
+    f.requests.push(me.id); saveDb();
+    return send(res, 200, { ok: true, status: 'sent', nick: f.nick });
+  }
+
+  if (route === 'GET /api/friends/requests') {
+    const list = reqList(me).map(id => db.users[id]).filter(Boolean).map(u => ({ id: u.id, code: u.code, nick: u.nick, avatar: u.avatar }));
+    return send(res, 200, { requests: list });
+  }
+
+  if (route === 'POST /api/friends/respond') {
+    const id = cleanStr(body.id, 30);
+    if (!reqList(me).includes(id)) return send(res, 404, { error: 'not_found' });
+    me.requests = me.requests.filter(x => x !== id);
+    const f = db.users[id];
+    const ok = !!(body.accept && f);
+    if (ok) makeFriends(me, f);
+    saveDb(); return send(res, 200, { ok: true, accepted: ok });
   }
 
   if (route === 'PUT /api/state') { /* ক্লাউড ব্যাকআপ — শুধু Google সাইন-ইন করা ইউজার */
@@ -208,7 +265,7 @@ async function api(req, res, url) {
   }
 
   if (route === 'POST /api/delete-account') {
-    Object.values(db.users).forEach(u => { u.friends = (u.friends || []).filter(id => id !== me.id); });
+    Object.values(db.users).forEach(u => { u.friends = (u.friends || []).filter(id => id !== me.id); u.requests = (u.requests || []).filter(id => id !== me.id); });
     delete db.users[me.id]; saveDb(); return send(res, 200, { ok: true });
   }
 
