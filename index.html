@@ -6,7 +6,7 @@
 <title>StudyNest – ফোকাস স্টাডি টাইমার</title>
 <meta name="description" content="StudyNest: টাইমার, স্টপওয়াচ, স্টাডি চার্ট, চ্যালেঞ্জ ও বন্ধুদের সাথে একসাথে পড়ার ফোকাস অ্যাপ।">
 <meta name="theme-color" content="#ffe94d">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ffd93d'/%3E%3Cpath d='M14 40c0-14 8-22 18-22s18 8 18 22c0 8-8 14-18 14S14 48 14 40z' fill='%239b6b43'/%3E%3Cpath d='M20 42c0-8 5-13 12-13s12 5 12 13c0 6-5 10-12 10s-12-4-12-10z' fill='%23f6e2bd'/%3E%3Cpath d='M16 22l6 6-9 2zM48 22l-6 6 9 2z' fill='%239b6b43'/%3E%3Ccircle cx='25' cy='31' r='7' fill='%23fff'/%3E%3Ccircle cx='39' cy='31' r='7' fill='%23fff'/%3E%3Ccircle cx='26' cy='32' r='3.4' fill='%231f2937'/%3E%3Ccircle cx='38' cy='32' r='3.4' fill='%231f2937'/%3E%3Cpath d='M29.5 37h5l-2.5 4z' fill='%23f59e0b'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%236D6BFF%22/%3E%3Cstop offset=%221%22 stop-color=%22%233427B0%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22h%22 cx=%22.3%22 cy=%22.2%22 r=%22.7%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffffff%22 stop-opacity=%22.28%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ffffff%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width=%22512%22 height=%22512%22 rx=%22116%22 fill=%22url(%23g)%22/%3E%3Crect width=%22512%22 height=%22512%22 rx=%22116%22 fill=%22url(%23h)%22/%3E%3Cg transform=%22translate(0,-22)%22%3E%3C%21-- focus ring / timer --%3E%3Ccircle cx=%22256%22 cy=%22178%22 r=%2254%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-opacity=%22.18%22 stroke-width=%2220%22/%3E%3Cpath d=%22M256 124 A54 54 0 1 1 202 178%22 fill=%22none%22 stroke=%22%23FFC933%22 stroke-width=%2220%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M256 178 V150 M256 178 L276 190%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C%21-- open book --%3E%3Cpath d=%22M256 306 C222 282 164 274 112 288 L112 398 C164 384 222 392 256 416 Z%22 fill=%22%23ffffff%22/%3E%3Cpath d=%22M256 306 C290 282 348 274 400 288 L400 398 C348 384 290 392 256 416 Z%22 fill=%22%23DCDDFF%22/%3E%3Cpath d=%22M256 306 V416%22 stroke=%22%238D8FF5%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M138 318 C170 312 206 316 232 330 M138 346 C170 340 206 344 232 358%22 fill=%22none%22 stroke=%22%23A9ABF8%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C%21-- nest cradle --%3E%3Cpath d=%22M120 432 Q256 488 392 432%22 fill=%22none%22 stroke=%22%23FFC933%22 stroke-width=%2215%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -292,13 +292,7 @@ function owl(state = 'sleep', size = 64) {
   <path d="M28 60v3M44 60v3" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/></svg>`;
 }
 function logo(size = 140) {
-  return `<div class="logo"><svg width="${size}" height="${size}" viewBox="0 0 120 120" class="bob" aria-label="StudyNest">
-  <rect x="6" y="6" width="108" height="108" rx="28" fill="#ffe94d"/><rect x="6" y="6" width="108" height="108" rx="28" fill="none" stroke="#e2c600" stroke-width="3"/>
-  <path d="M22 70c0-26 16-42 38-42s38 16 38 42c0 18-16 28-38 28S22 88 22 70z" fill="#a8794e"/>
-  <path d="M36 74c0-15 10-24 24-24s24 9 24 24c0 11-10 18-24 18S36 85 36 74z" fill="#f6e2bd"/>
-  <path d="M26 36l12 12-18 4zM94 36 82 48l18 4z" fill="#9b6b43"/>
-  <circle cx="46" cy="54" r="12" fill="#fff"/><circle cx="74" cy="54" r="12" fill="#fff"/><circle cx="48" cy="56" r="6" fill="#1f2937"/><circle cx="72" cy="56" r="6" fill="#1f2937"/><circle cx="50" cy="54" r="2" fill="#fff"/><circle cx="74" cy="54" r="2" fill="#fff"/>
-  <path d="M55 66h10l-5 8z" fill="#f59e0b"/></svg><div class="logoName">StudyNest</div></div>`;
+  return `<div class="logo"><svg width="${size}" height="${size}" viewBox="0 0 512 512" class="bob" aria-label="StudyNest" style="filter:drop-shadow(0 8px 14px rgba(52,39,176,.35));border-radius:22%"><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#6D6BFF'/><stop offset='1' stop-color='#3427B0'/></linearGradient> <radialGradient id='h' cx='.3' cy='.2' r='.7'><stop offset='0' stop-color='#ffffff' stop-opacity='.28'/><stop offset='1' stop-color='#ffffff' stop-opacity='0'/></radialGradient></defs><rect width='512' height='512' rx='116' fill='url(#g)'/><rect width='512' height='512' rx='116' fill='url(#h)'/><g transform='translate(0,-22)'> <!-- focus ring / timer --> <circle cx='256' cy='178' r='54' fill='none' stroke='#ffffff' stroke-opacity='.18' stroke-width='20'/> <path d='M256 124 A54 54 0 1 1 202 178' fill='none' stroke='#FFC933' stroke-width='20' stroke-linecap='round'/> <path d='M256 178 V150 M256 178 L276 190' fill='none' stroke='#fff' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/> <!-- open book --> <path d='M256 306 C222 282 164 274 112 288 L112 398 C164 384 222 392 256 416 Z' fill='#ffffff'/> <path d='M256 306 C290 282 348 274 400 288 L400 398 C348 384 290 392 256 416 Z' fill='#DCDDFF'/> <path d='M256 306 V416' stroke='#8D8FF5' stroke-width='5' stroke-linecap='round'/> <path d='M138 318 C170 312 206 316 232 330 M138 346 C170 340 206 344 232 358' fill='none' stroke='#A9ABF8' stroke-width='7' stroke-linecap='round'/> <!-- nest cradle --> <path d='M120 432 Q256 488 392 432' fill='none' stroke='#FFC933' stroke-width='15' stroke-linecap='round'/> </g> </svg><div class="logoName">StudyNest</div></div>`;
 }
 
 /* ---------- অবতার (SVG, সব নিজে আঁকা) ---------- */
@@ -467,47 +461,27 @@ function phoneErr(e) {
   if (c === 'auth/operation-not-allowed') return L('Phone sign-in is off in Firebase', 'Firebase-এ Phone সাইন-ইন চালু নেই');
   if (c === 'auth/unauthorized-domain' || c === 'auth/captcha-check-failed') return L('This domain is not authorized in Firebase', 'এই ডোমেইন Firebase-এ অনুমোদিত নয়');
   if (c === 'auth/popup-closed-by-user') return L('Sign-in cancelled', 'সাইন-ইন বাতিল হয়েছে');
-  return L('Verification failed, try again', 'ভেরিফিকেশন হয়নি, আবার চেষ্টা করুন');
+  if (c === 'auth/billing-not-enabled') return L('SMS needs the Blaze (billing) plan in Firebase', 'SMS পাঠাতে Firebase-এ Blaze (বিলিং) প্ল্যান লাগবে');
+  if (c === 'auth/network-request-failed') return L('Network problem, check internet', 'ইন্টারনেট সমস্যা, সংযোগ দেখুন');
+  if (c === 'auth/invalid-app-credential' || c === 'auth/internal-error' || c === 'auth/missing-client-identifier') return L('reCAPTCHA / app check failed', 'রিক্যাপচা যাচাই ব্যর্থ') + ' (' + c + ')';
+  return L('Verification failed', 'ভেরিফিকেশন হয়নি') + (c ? ' [' + c + ']' : '');
 }
 function ensurePhone() {
-  return new Promise(resolve => { (async () => {
+  return new Promise(resolve => {
     if (S.phoneOk) return resolve(true);
-    let fb; try { fb = await fbLoad(); } catch (e) { toast(L('Verification is not available now', 'ভেরিফিকেশন এখন চালু নেই')); return resolve(false); }
-    const { authM, auth } = fb; let conf = null, verifier = null;
-    const el = openSheet(`<h3>📱 ${L('Verify your phone', 'ফোন ভেরিফিকেশন')}</h3>
-     <p class="mut small" style="line-height:1.6;margin:0 0 6px">${L('To add friends, verify your Bangladeshi mobile number once. You will not be asked again.', 'বন্ধু যোগ করতে একবার আপনার বাংলাদেশি মোবাইল নাম্বার ভেরিফাই করতে হবে। এরপর আর চাইবে না।')}</p>
-     <div id="phS1"><label class="f">${L('Mobile number (Bangladesh only)', 'মোবাইল নাম্বার (শুধু বাংলাদেশ)')}</label>
-      <div style="display:flex;gap:8px;align-items:stretch"><div class="inp" style="width:auto;flex:none;display:flex;align-items:center;font-weight:800">🇧🇩 +880</div><input id="phIn" class="inp" inputmode="numeric" maxlength="14" placeholder="01XXXXXXXXX" autocomplete="tel"></div>
-      <button class="btn y" id="phSend" style="margin-top:14px">${L('Send code', 'কোড পাঠান')}</button></div>
-     <div id="phS2" style="display:none"><label class="f">${L('6-digit code (SMS)', '৬ সংখ্যার কোড (SMS)')}</label><input id="phCode" class="inp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="text-align:center;letter-spacing:8px">
-      <button class="btn y" id="phOk" style="margin-top:14px">${L('Verify', 'ভেরিফাই করুন')}</button></div><div id="phCap"></div>`);
-    const finishOk = async user => {
-      const idToken = await user.getIdToken(true);
-      try { await api('POST', '/api/verify-phone', { idToken }); } catch (e) { throw Object.assign(new Error(e.message), { code: e.message }); }
-      S.phoneOk = true; save(); closeAllSheets(); toast(L('Phone verified ✓', 'ফোন ভেরিফাই হয়েছে ✓')); resolve(true);
-    };
-    $('#phSend', el).onclick = async () => {
+    const el = openSheet(`<h3>📱 ${L('Your mobile number', 'আপনার মোবাইল নাম্বার')}</h3>
+     <p class="mut small" style="line-height:1.6;margin:0 0 6px">${L('To add friends, enter your Bangladeshi mobile number once. Friends can then find you by this number. You will not be asked again.', 'বন্ধু যোগ করতে একবার আপনার বাংলাদেশি মোবাইল নাম্বার দিন। এই নাম্বার দিয়ে বন্ধুরা আপনাকে খুঁজে পাবে। এরপর আর চাইবে না।')}</p>
+     <label class="f">${L('Mobile number (Bangladesh only)', 'মোবাইল নাম্বার (শুধু বাংলাদেশ)')}</label>
+     <div style="display:flex;gap:8px;align-items:stretch"><div class="inp" style="width:auto;flex:none;display:flex;align-items:center;font-weight:800">🇧🇩 +880</div><input id="phIn" class="inp" inputmode="numeric" maxlength="14" placeholder="01XXXXXXXXX" autocomplete="tel"></div>
+     <button class="btn y" id="phSave" style="margin-top:14px">${L('Save', 'সেভ করুন')}</button>`);
+    $('#phSave', el).onclick = async () => {
       const num = normBD($('#phIn', el).value);
       if (!num) { toast(L('Enter a Bangladeshi number (01XXXXXXXXX)', 'বাংলাদেশি নাম্বার লিখুন (01XXXXXXXXX)')); return; }
-      const btn = $('#phSend', el); btn.disabled = true;
-      try {
-        let user = auth.currentUser || await fbWaitUser(auth, authM);
-        if (!user) { const r = await authM.signInWithPopup(auth, new authM.GoogleAuthProvider()); user = r.user; }
-        if (user.phoneNumber) { await finishOk(user); return; } /* আগেই লিঙ্ক করা থাকলে */
-        if (verifier) { try { verifier.clear(); } catch (e) {} } $('#phCap', el).innerHTML = '';
-        verifier = new authM.RecaptchaVerifier(auth, $('#phCap', el), { size: 'invisible' });
-        conf = await authM.linkWithPhoneNumber(user, num, verifier);
-        $('#phS1', el).style.display = 'none'; $('#phS2', el).style.display = ''; $('#phCode', el).focus();
-        toast(L('Code sent', 'কোড পাঠানো হয়েছে'));
-      } catch (e) { console.warn(e); toast(phoneErr(e)); btn.disabled = false; if (verifier) { try { verifier.clear(); } catch (x) {} verifier = null; } }
+      const btn = $('#phSave', el); btn.disabled = true;
+      try { if (!S.token) await ensureRegistered(); await api('POST', '/api/set-phone', { phone: num }); S.phoneOk = true; save(); closeAllSheets(); toast(L('Number saved ✓', 'নাম্বার সেভ হয়েছে ✓')); resolve(true); }
+      catch (e) { btn.disabled = false; toast(e.message === 'phone_taken' ? L('This number is already used by another account', 'এই নাম্বারটি অন্য অ্যাকাউন্টে ব্যবহৃত হয়েছে') : e.message === 'not_bd' ? L('Only Bangladeshi numbers are allowed', 'শুধু বাংলাদেশি নাম্বার চলবে') : L('Could not save, try again', 'সেভ হয়নি, আবার চেষ্টা করুন')); }
     };
-    $('#phOk', el).onclick = async () => {
-      const code = $('#phCode', el).value.trim(); if (!/^\d{6}$/.test(code)) { toast(L('Enter the 6-digit code', '৬ সংখ্যার কোড লিখুন')); return; }
-      const btn = $('#phOk', el); btn.disabled = true;
-      try { const r = await conf.confirm(code); await finishOk(r.user); }
-      catch (e) { console.warn(e); toast(phoneErr(e)); btn.disabled = false; }
-    };
-  })(); });
+  });
 }
 async function answerReq(id, accept) {
   try { await api('POST', '/api/friends/respond', { id, accept }); } catch (e) { toast(L('Could not connect', 'সংযোগ হয়নি')); return; }
