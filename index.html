@@ -574,7 +574,7 @@ function vHome() {
   <div class="card"><div class="prof"><div style="width:76px">${avatarSVG(S.avatar, 76)}</div><div style="flex:1;min-width:0"><div class="nm">${esc(S.nick)}</div><div class="goalLine">${esc(S.goals) || ''}</div><div class="goalLine"></div></div></div>
    <div class="sec" style="margin-top:10px"><button class="smallBtn" data-a="challenge">+ ${L('Challenge', 'চ্যালেঞ্জ')}</button><button data-a="shareApp" style="color:var(--acc);width:30px" aria-label="share">${IC.share.replace('<svg', '<svg width="22" height="22"')}</button></div></div>
   ${chHTML}
-  <a href="https://uplcm.com/4/12487912" target="_blank" rel="noopener sponsored" style="display:block;margin-top:12px;padding:13px;border-radius:14px;background:var(--yel);color:#1b1d22;font-weight:800;text-align:center;text-decoration:none">📢 ${L('View ad', 'বিজ্ঞাপন দেখুন')}</a>
+  <button type="button" id="rewardBtn" style="display:block;width:100%;margin-top:12px;padding:13px;border-radius:14px;background:var(--yel);color:#1b1d22;font-weight:800">🎁 ফ্রি প্রিমিয়াম প্যাক আনলক করুন</button>
   <div class="meadow"><div class="grass"></div><div class="bob" style="position:absolute;right:20px;bottom:10px">${owl(studying ? 'read' : 'sleep', 70)}</div></div>
   <div class="card"><div class="sec"><b>${L('Friends', 'বন্ধুরা')}</b><span class="small mut">${L('Today', 'আজ')}: ${fmtDur(secOnDay(todayKey()))}</span></div>${frHTML}</div></div>`;
 }
@@ -1048,6 +1048,80 @@ setTimeout(() => {
   window.addEventListener('appinstalled',function(){bar.hidden=true;ask=null;});
   bar.querySelector('.go').onclick=function(){if(!ask)return;ask.prompt();ask=null;bar.hidden=true;};
   bar.querySelector('.x').onclick=function(){bar.hidden=true;};
+})();
+</script>
+<div id="rw" hidden style="position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px">
+  <div style="background:var(--card);color:var(--txt);border-radius:20px;padding:20px;width:100%;max-width:360px;text-align:center">
+    <h2 style="margin:0 0 8px">🎁 প্রিমিয়াম প্যাক</h2>
+    <p id="rwMsg"></p>
+    <div id="rwThemes" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
+    <div id="rwSounds" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px"></div>
+    <button type="button" id="rwAd" class="smallBtn" style="margin-top:12px">📢 বিজ্ঞাপন দেখুন (৩০ সেকেন্ড)</button>
+    <button type="button" id="rwClose" class="smallBtn" style="margin-top:12px">বন্ধ করুন</button>
+  </div>
+</div>
+<style>#rw[hidden]{display:none!important}</style>
+<script>
+(function(){
+  var AD='https://uplcm.com/4/12487912', NEED=30000;
+  var THEMES=[['সমুদ্র','#7fe3f0','#0891b2'],['গোলাপি','#ffb3d1','#db2777'],['বন','#b7ec8f','#15803d'],['রাজকীয়','#cdb8ff','#7c3aed']];
+  var $=function(i){return document.getElementById(i)}, left=0, running=false, awayAt=0;
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function open_(){return +get('rw_until')>Date.now()}
+  function apply(){
+    var t=open_()?THEMES[get('rw_theme')]:null, r=document.documentElement.style, a=$('app');
+    ['--yel','--blue','--acc'].forEach(function(k,i){t?r.setProperty(k,t[i<2?1:2]):r.removeProperty(k)});
+    if(a) a.style.backgroundImage=t?'linear-gradient(160deg,'+t[1]+'55,transparent 60%)':'';
+  }
+  var SOUNDS=[['🌧️ বৃষ্টি',2500,0],['🌊 ঢেউ',600,.12],['🍃 শান্ত',900,0]], ctx=null, playing=-1;
+  function stop(){if(ctx)ctx.close();ctx=null;playing=-1}
+  function play(i){
+    stop(); ctx=new (window.AudioContext||window.webkitAudioContext)(); playing=i;
+    var n=ctx.sampleRate*4, buf=ctx.createBuffer(1,n,ctx.sampleRate), d=buf.getChannelData(0);
+    for(var k=0;k<n;k++)d[k]=Math.random()*2-1;
+    var src=ctx.createBufferSource(), f=ctx.createBiquadFilter(), g=ctx.createGain();
+    src.buffer=buf; src.loop=true; f.type='lowpass'; f.frequency.value=SOUNDS[i][1]; g.gain.value=.2;
+    src.connect(f); f.connect(g); g.connect(ctx.destination);
+    if(SOUNDS[i][2]){var o=ctx.createOscillator(), a=ctx.createGain(); o.frequency.value=SOUNDS[i][2]; a.gain.value=.15; o.connect(a); a.connect(g.gain); o.start()}
+    src.start();
+  }
+  function draw(msg){
+    if(!open_()) stop();
+    $('rwSounds').innerHTML='';
+    SOUNDS.forEach(function(x,i){
+      var b=document.createElement('button');
+      b.type='button'; b.className='smallBtn'; b.disabled=!open_();
+      b.textContent=(!open_()?'🔒 ':playing===i?'⏸ ':'')+x[0];
+      b.onclick=function(){playing===i?stop():play(i);draw()};
+      $('rwSounds').appendChild(b);
+    });
+    var ok=open_();
+    $('rwMsg').textContent=msg||(ok?'আনলক হয়েছে! থিম বা ফোকাস সাউন্ড বেছে নিন।':'৩০ সেকেন্ড বিজ্ঞাপন পেজে থাকলে ৪টি থিম আর ৩টি ফোকাস সাউন্ড ২৪ ঘণ্টার জন্য খুলবে।');
+    $('rwAd').hidden=ok;
+    $('rwThemes').innerHTML='';
+    THEMES.forEach(function(t,i){
+      var b=document.createElement('button');
+      b.type='button'; b.textContent=(ok?'':'🔒 ')+t[0]; b.disabled=!ok;
+      b.style.cssText='padding:14px;border-radius:12px;font-weight:800;color:#1b1d22;background:'+t[1]+';opacity:'+(ok?1:.5);
+      b.onclick=function(){set('rw_theme',i);apply();$('rw').hidden=true};
+      $('rwThemes').appendChild(b);
+    });
+  }
+  document.addEventListener('click',function(e){
+    if(e.target.closest('#rewardBtn')){left=left||NEED;draw();$('rw').hidden=false}
+  });
+  $('rwClose').onclick=function(){$('rw').hidden=true};
+  $('rwAd').onclick=function(){running=true;awayAt=0;window.open(AD,'_blank','noopener')};
+  document.addEventListener('visibilitychange',function(){
+    if(!running)return;
+    if(document.hidden){awayAt=Date.now();return}
+    if(!awayAt)return;
+    left-=Date.now()-awayAt; awayAt=0; running=false;
+    if(left<=0){set('rw_until',Date.now()+864e5);left=0;apply();draw()}
+    else draw('আর '+Math.ceil(left/1000).toLocaleString('bn-BD')+' সেকেন্ড বাকি। আবার বিজ্ঞাপন খুলুন।');
+  });
+  apply(); setInterval(function(){apply();if(!open_())stop()},60000);
 })();
 </script>
 </body>
