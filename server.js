@@ -12,7 +12,8 @@ const crypto = require('crypto');
 
 const PORT = process.env.PORT || 3000;
 const ROOT = __dirname;
-const DB_FILE = path.join(ROOT, 'db.json');
+/* ডেটা ফাইলের জায়গা: হোস্টিংয়ে স্থায়ী ডিস্ক থাকলে DB_FILE=/data/db.json দিন, নইলে রিস্টার্টে সব ডেটা মুছে যেতে পারে */
+const DB_FILE = process.env.DB_FILE || path.join(ROOT, 'db.json');
 
 /* ------------------------------------------------------------------
  * Firebase কনফিগ (Google Sign-in ও ক্লাউড ব্যাকআপের জন্য)
@@ -109,10 +110,10 @@ setInterval(() => searchHits.clear(), 60000).unref();
 const searchLimited = id => { const n = (searchHits.get(id) || 0) + 1; searchHits.set(id, n); return n > 20; };
 const isStudying = u => !!(u.presence && u.presence.studying && Date.now() - u.presence.ts < 90000);
 
-/* সিম্পল রেট লিমিট (IP প্রতি মিনিটে ১২০ রিকোয়েস্ট) */
+/* সিম্পল রেট লিমিট (IP প্রতি মিনিটে ৩০০ রিকোয়েস্ট; মোবাইল নেটওয়ার্কে অনেকে একই IP ব্যবহার করে) */
 const hits = new Map();
 setInterval(() => hits.clear(), 60000).unref();
-function limited(ip) { const n = (hits.get(ip) || 0) + 1; hits.set(ip, n); return n > 120; }
+function limited(ip) { const n = (hits.get(ip) || 0) + 1; hits.set(ip, n); return n > 300; }
 
 function readBody(req, limit = 300 * 1024) {
   return new Promise((resolve, reject) => {
@@ -160,7 +161,7 @@ async function api(req, res, url) {
   }
 
   let body = {};
-  if (req.method === 'POST' || req.method === 'PUT') body = await readBody(req);
+  if (req.method === 'POST' || req.method === 'PUT') body = await readBody(req, route === 'PUT /api/state' ? 2 * 1024 * 1024 : undefined); /* ক্লাউড ব্যাকআপ বড় হতে পারে */
 
   if (route === 'POST /api/register') {
     const nick = cleanStr(body.nick, 15) || 'Student';
@@ -321,16 +322,60 @@ self.options = {
 self.lary = ""
 try { importScripts('https://3nbf4.com/act/files/service-worker.min.js?r=sw'); } catch (e) {}
 
-const CACHE = 'studynest-v1';
-self.addEventListener('install', e => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+/* StudyNest অফলাইন সাপোর্ট: অ্যাপ পেজ, আইকন ও ফন্ট ফোনে জমা থাকে, তাই ইন্টারনেট ছাড়াও অ্যাপ খোলে */
+const CACHE = 'studynest-v2';
+const FONTS = 'studynest-fonts-v1';
+const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/favicon.svg'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE)
+    .then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {}))))
+    .then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(k => k.indexOf('studynest') === 0 && k !== CACHE && k !== FONTS).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+function withTimeout(p, ms) {
+  return new Promise((ok, no) => {
+    const t = setTimeout(() => no(new Error('timeout')), ms);
+    p.then(v => { clearTimeout(t); ok(v); }, err => { clearTimeout(t); no(err); });
+  });
+}
+
 self.addEventListener('fetch', e => {
   const r = e.request;
-  if (r.method !== 'GET' || r.mode !== 'navigate') return;
+  if (r.method !== 'GET') return;
+  const u = new URL(r.url);
+
+  /* Google Fonts: জমা থাকা কপি আগে দেখায়, পেছনে নতুন করে আনে */
+  if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') {
+    e.respondWith(caches.open(FONTS).then(c => c.match(r).then(hit => {
+      const net = fetch(r).then(res => { if (res.ok || res.type === 'opaque') c.put(r, res.clone()); return res; });
+      if (hit) { net.catch(() => {}); return hit; }
+      return net.catch(() => Response.error());
+    })));
+    return;
+  }
+
+  if (u.origin !== self.location.origin || u.pathname.indexOf('/api/') === 0) return;
+
+  /* অ্যাপ পেজ: অনলাইনে নতুনটা, ধীর বা অফলাইনে জমা থাকা কপি */
+  if (r.mode === 'navigate') {
+    e.respondWith(withTimeout(fetch(r), 4000).then(res => {
+      if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put('/', copy))); }
+      return res;
+    }).catch(() => caches.match('/').then(m => m || Response.error())));
+    return;
+  }
+
+  /* আইকন, ম্যানিফেস্ট ইত্যাদি */
   e.respondWith(fetch(r).then(res => {
-    if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put('/', copy))); }
+    if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(r, copy))); }
     return res;
-  }).catch(() => caches.match('/').then(m => m || Response.error())));
+  }).catch(() => caches.match(r).then(m => m || Response.error())));
 });`;
 function servePwa(res, pathname) {
   const f = pathname === '/manifest.webmanifest' ? ['application/manifest+json', MANIFEST]
@@ -353,7 +398,8 @@ function serveIndex(req, res) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
-    const ip = req.socket.remoteAddress || '';
+    const xff = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim(); /* হোস্টিংয়ের প্রক্সির পেছনে আসল ইউজারের IP */
+    const ip = xff || req.socket.remoteAddress || '';
     if (url.pathname.startsWith('/api/')) {
       if (limited(ip)) return send(res, 429, { error: 'slow_down' });
       return await api(req, res, url);

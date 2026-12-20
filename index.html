@@ -6,10 +6,15 @@
 <title>StudyNest – ফোকাস স্টাডি টাইমার</title>
 <meta name="description" content="StudyNest: টাইমার, স্টপওয়াচ, স্টাডি চার্ট, চ্যালেঞ্জ ও বন্ধুদের সাথে একসাথে পড়ার ফোকাস অ্যাপ।">
 <meta name="theme-color" content="#ffe94d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="StudyNest">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%236D6BFF%22/%3E%3Cstop offset=%221%22 stop-color=%22%233427B0%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22h%22 cx=%22.3%22 cy=%22.2%22 r=%22.7%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffffff%22 stop-opacity=%22.28%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ffffff%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width=%22512%22 height=%22512%22 rx=%22116%22 fill=%22url(%23g)%22/%3E%3Crect width=%22512%22 height=%22512%22 rx=%22116%22 fill=%22url(%23h)%22/%3E%3Cg transform=%22translate(0,-22)%22%3E%3C%21-- focus ring / timer --%3E%3Ccircle cx=%22256%22 cy=%22178%22 r=%2254%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-opacity=%22.18%22 stroke-width=%2220%22/%3E%3Cpath d=%22M256 124 A54 54 0 1 1 202 178%22 fill=%22none%22 stroke=%22%23FFC933%22 stroke-width=%2220%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M256 178 V150 M256 178 L276 190%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%2211%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C%21-- open book --%3E%3Cpath d=%22M256 306 C222 282 164 274 112 288 L112 398 C164 384 222 392 256 416 Z%22 fill=%22%23ffffff%22/%3E%3Cpath d=%22M256 306 C290 282 348 274 400 288 L400 398 C348 384 290 392 256 416 Z%22 fill=%22%23DCDDFF%22/%3E%3Cpath d=%22M256 306 V416%22 stroke=%22%238D8FF5%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M138 318 C170 312 206 316 232 330 M138 346 C170 340 206 344 232 358%22 fill=%22none%22 stroke=%22%23A9ABF8%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C%21-- nest cradle --%3E%3Cpath d=%22M120 432 Q256 488 392 432%22 fill=%22none%22 stroke=%22%23FFC933%22 stroke-width=%2215%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{
   --bg:#fbfbfe; --card:#fff; --txt:#1b1d22; --mut:#6b7280; --line:#e6e8ee; --acc:#2d9cf0; --yel:#ffe94d; --blue:#86d6ff;
@@ -189,10 +194,13 @@ label.f{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 #installBar span{flex:1;font-weight:700;font-size:14px}
 #installBar .go{background:#ffe94d;color:#1b1d22;font-weight:800;padding:8px 14px;border-radius:10px}
 #installBar .x{color:#fff;font-size:22px;padding:0 4px}
+#offBar{position:fixed;z-index:9000;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));max-width:92%;padding:7px 14px;border-radius:999px;background:#1b1d22;color:#fff;font-size:13px;font-weight:700;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.28);pointer-events:none}
+#offBar[hidden]{display:none}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<div id="offBar" hidden>📴 অফলাইন — টাইমার ও রেকর্ড চলবে, ইন্টারনেট এলে সিঙ্ক হবে</div>
 <script>
 'use strict';
 /* =====================================================================
@@ -225,9 +233,11 @@ let S = defState();
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(defState(), JSON.parse(raw)); } catch (e) {}
 LANG = S.lang || 'bn';
 let cloudTimer = null;
+let saveSeq = 0;
 function save() {
+  saveSeq++; if (S.google) S.dirty = true; /* ক্লাউডে এখনো যায়নি — অফলাইনে বদলালে ইন্টারনেট এলে পাঠানো হবে */
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
-  if (S.google && S.token) { clearTimeout(cloudTimer); cloudTimer = setTimeout(pushCloud, 4000); }
+  if (S.google) { clearTimeout(cloudTimer); cloudTimer = setTimeout(pushCloud, 4000); }
 }
 function applyTheme() { document.documentElement.dataset.theme = S.dark ? 'dark' : 'light'; document.documentElement.lang = LANG; }
 applyTheme();
@@ -359,11 +369,15 @@ function confirmSheet(msg, okLabel, onOk, danger = true) {
 }
 
 /* ---------- নেটওয়ার্ক ---------- */
-async function api(method, path, body) {
+async function api(method, path, body, retried) {
   const opt = { method, headers: { 'Content-Type': 'application/json' } };
   if (S.token) opt.headers.Authorization = 'Bearer ' + S.token;
   if (body) opt.body = JSON.stringify(body);
   const r = await fetch(path, opt);
+  if (r.status === 401 && S.token && S.google && !retried) { /* সার্ভার টোকেন চেনে না (যেমন সার্ভারের ডেটা মুছে গেছে) → নিঃশব্দে আবার লগইন করে চেষ্টা */
+    S.token = '';
+    if (await reauth()) return api(method, path, body, true);
+  }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { const e = new Error(j.error || r.status); e.status = r.status; throw e; }
   return j;
@@ -380,15 +394,31 @@ async function ensureRegistered(idToken) {
     save(); return j;
   } catch (e) { return false; }
 }
-async function pushProfile() { if (!S.token) return; try { await api('POST', '/api/profile', { nick: S.nick, avatar: S.avatar }); } catch (e) { if (e.status === 401) { S.token = ''; save(); ensureRegistered(); } } }
+async function pushProfile() { if (!S.token) return; try { await api('POST', '/api/profile', { nick: S.nick, avatar: S.avatar }); } catch (e) {} }
+/* সেশন হারালে (সার্ভার ডেটা মুছে গেলে বা টোকেন নষ্ট হলে) Firebase-এর সেভ করা লগইন দিয়ে নিজে নিজে আবার সংযোগ */
+let reauthP = null, reauthFailAt = 0;
+function reauth() { if (!reauthP) reauthP = doReauth().finally(() => { reauthP = null; }); return reauthP; }
+async function doReauth() {
+  if (!S.google || !navigator.onLine || Date.now() - reauthFailAt < 60000) return false;
+  try {
+    const fb = await fbLoad(); const u = await fbWaitUser(fb.auth, fb.authM); if (!u) throw 0;
+    const idToken = await u.getIdToken(); S.token = '';
+    const j = await ensureRegistered(idToken); if (!j) throw 0;
+    if (!j.existing || !j.state) { S.dirty = true; setTimeout(pushCloud, 300); } /* সার্ভারে ব্যাকআপ নেই → আবার তুলে দেওয়া */
+    return true;
+  } catch (e) { reauthFailAt = Date.now(); return false; }
+}
 async function pushCloud() {
-  if (!S.google || !S.token) return;
-  const copy = JSON.parse(JSON.stringify(S)); delete copy.token; delete copy.userId; delete copy.code; delete copy.phoneOk;
-  try { const j = await api('PUT', '/api/state', { state: copy }); S.cloudAt = j.at; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} } catch (e) {}
+  if (!S.google || !navigator.onLine) return false;
+  if (!S.token && !(await reauth())) return false;
+  const seq = saveSeq;
+  const copy = JSON.parse(JSON.stringify(S)); delete copy.token; delete copy.userId; delete copy.code; delete copy.phoneOk; delete copy.dirty;
+  try { const j = await api('PUT', '/api/state', { state: copy }); S.cloudAt = j.at; if (seq === saveSeq) S.dirty = false; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} return true; } catch (e) { return false; }
 }
 
 /* ---------- Google সাইন-ইন (Firebase) ---------- */
 async function googleSignIn() {
+  if (!navigator.onLine) { toast(L('No internet — Gmail sign-in needs a connection.', 'ইন্টারনেট নেই — Gmail সাইন-ইন করতে ইন্টারনেট লাগবে।')); return; }
   const cfg = await getConfig();
   if (!cfg.firebase) {
     openSheet(`<h3>${L('Google sign-in is not set up yet', 'Google সাইন-ইন এখনো চালু হয়নি')}</h3>
@@ -478,7 +508,7 @@ function ensurePhone() {
       const num = normBD($('#phIn', el).value);
       if (!num) { toast(L('Enter a Bangladeshi number (01XXXXXXXXX)', 'বাংলাদেশি নাম্বার লিখুন (01XXXXXXXXX)')); return; }
       const btn = $('#phSave', el); btn.disabled = true;
-      try { if (!S.token) await ensureRegistered(); await api('POST', '/api/set-phone', { phone: num }); S.phoneOk = true; save(); closeAllSheets(); toast(L('Number saved ✓', 'নাম্বার সেভ হয়েছে ✓')); resolve(true); }
+      try { if (!S.token) await reauth(); await api('POST', '/api/set-phone', { phone: num }); S.phoneOk = true; save(); closeAllSheets(); toast(L('Number saved ✓', 'নাম্বার সেভ হয়েছে ✓')); resolve(true); }
       catch (e) { btn.disabled = false; toast(e.message === 'phone_taken' ? L('This number is already used by another account', 'এই নাম্বারটি অন্য অ্যাকাউন্টে ব্যবহৃত হয়েছে') : e.message === 'not_bd' ? L('Only Bangladeshi numbers are allowed', 'শুধু বাংলাদেশি নাম্বার চলবে') : e.message === 'not_found' || e.status === 404 ? L('Server is not updated: upload the new server.js and restart', 'সার্ভার আপডেট হয়নি: নতুন server.js আপলোড করে রিস্টার্ট করুন') : e.status === 401 ? L('Session expired: sign out and sign in with Gmail again', 'সেশন শেষ: সেটিংস থেকে সাইন-আউট করে আবার Gmail দিয়ে ঢুকুন') : L('Could not save, try again', 'সেভ হয়নি, আবার চেষ্টা করুন') + ' [' + (e.message || e.status || 'network') + ']'); }
     };
   });
@@ -527,6 +557,7 @@ const ST = { dayOff: 0, monthOff: 0, yearOff: 0, weekOff: 0, chartTab: 'month', 
 function go(v) { V = Object.assign({}, V, v); render(); }
 
 function render() {
+  const keepToasts = $$('.toast'); /* রেন্ডারে যেন টোস্ট মুছে না যায় */
   if (V.screen === 'splash') app.innerHTML = `<div class="screen center">${logo(150)}</div>`;
   else if (V.screen === 'welcome') app.innerHTML = vWelcome();
   else if (V.screen === 'signin') app.innerHTML = vSignin();
@@ -535,6 +566,7 @@ function render() {
   else if (V.screen === 'ready') app.innerHTML = vReady();
   else if (V.screen === 'main') { app.innerHTML = vMain(); afterMain(); }
   sheetsEl = null;
+  keepToasts.forEach(t => app.appendChild(t));
   if (T && V.screen === 'main') mountTimerScreen();
 }
 
@@ -636,7 +668,9 @@ function vTimerTab() {
 
 /* ---------- হোম ট্যাব ---------- */
 const QUOTES = [['Every day is a new day.', 'প্রতিটি দিনই নতুন একটি শুরু।'], ['Small steps every day add up.', 'প্রতিদিনের ছোট ছোট পদক্ষেপই বড় সাফল্য আনে।'], ['Focus on progress, not perfection.', 'নিখুঁত হওয়ার চেয়ে এগিয়ে চলাই আসল।'], ['You are closer than you think.', 'আপনি যতটা ভাবছেন, লক্ষ্যের তার চেয়েও কাছে।']];
-let friendsCache = null;
+const FKEY = 'studynest.friends';
+let friendsCache = null, friendsFail = false;
+try { const f = JSON.parse(localStorage.getItem(FKEY) || 'null'); if (Array.isArray(f)) friendsCache = f; } catch (e) {}
 let reqCache = [];
 function vHome() {
   const q = QUOTES[new Date().getDate() % QUOTES.length];
@@ -650,9 +684,11 @@ function vHome() {
      <div class="bar"><i style="width:${pct}%"></i></div>
      <div class="sec small" style="margin-top:6px"><span>${fmtDur(total)} / ${fmtDur(target)} (${pct}%)</span><span class="mut">${left >= 0 ? left + L(' days left', ' দিন বাকি') : L('Finished', 'শেষ')}</span></div></div>`;
   }
-  const fr = friendsCache;
+  const off = !navigator.onLine;
+  const fr = friendsCache && (off ? friendsCache.map(f => Object.assign({}, f, { studying: false })) : friendsCache);
+  const staleNote = (off || friendsFail) && fr ? `<p class="mut small" style="text-align:center;margin:4px 0 8px">${L('No connection — showing the last saved list.', 'সংযোগ নেই — শেষবার দেখা তালিকা দেখাচ্ছে।')}</p>` : '';
   const reqHTML = reqCache.length ? `<div style="margin:10px 0 2px"><b>📩 ${L('Friend requests', 'বন্ধুত্বের অনুরোধ')} (${reqCache.length})</b></div>` + reqCache.map(r => `<div class="fr"><div>${avatarSVG(r.avatar, 44)}</div><div style="flex:1;min-width:0"><b>${esc(r.nick)}</b><div class="small mut">ID: ${esc(r.code)}</div></div><button class="smallBtn" data-a="reqOk" data-id="${esc(r.id)}" style="background:var(--yel);font-weight:800">${L('Accept', 'গ্রহণ')}</button><button class="smallBtn" data-a="reqNo" data-id="${esc(r.id)}">${L('Decline', 'বাদ')}</button></div>`).join('') + '<div style="height:8px"></div>' : '';
-  const frHTML = fr == null ? `<div class="spinner"></div>` : fr.length === 0 ? `<p class="mut small" style="text-align:center;margin:10px 0">${L('No friends yet. Tap the add-friend icon at the top and search by ID or mobile number.', 'এখনো কোনো বন্ধু নেই। উপরের "বন্ধু যোগ" আইকনে চেপে ID বা মোবাইল নাম্বার দিয়ে খুঁজুন।')}</p>` :
+  const frHTML = fr == null ? ((off || friendsFail) ? `<p class="mut small" style="text-align:center;margin:10px 0">${L('Could not load friends. Turn on the internet and try again.', 'বন্ধুদের তালিকা আনা যায়নি। ইন্টারনেট চালু করে আবার চেষ্টা করুন।')}</p>` : `<div class="spinner"></div>`) : fr.length === 0 ? `<p class="mut small" style="text-align:center;margin:10px 0">${L('No friends yet. Tap the add-friend icon at the top and search by ID or mobile number.', 'এখনো কোনো বন্ধু নেই। উপরের "বন্ধু যোগ" আইকনে চেপে ID বা মোবাইল নাম্বার দিয়ে খুঁজুন।')}</p>` :
     fr.map(f => `<div class="fr"><div>${avatarSVG(f.avatar, 44)}</div><div style="flex:1"><b>${esc(f.nick)}</b><div class="small mut"><i class="dot ${f.studying ? 'on' : ''}"></i>${f.studying ? L('Studying', 'পড়ছে') + (f.subject ? ' · ' + esc(f.subject) : '') : L('Offline', 'অফলাইন')}</div></div><div class="small mut">${L('Today', 'আজ')} ${fmtDur(f.todayMin * 60)}</div></div>`).join('');
   const studying = T && T.running;
   return `<div class="pageHead"><h1>${L('Home', 'হোম')}</h1><div class="row" style="gap:8px"><button class="icoBtn" data-a="addFriend" aria-label="add friend">${IC.addUser}</button><button class="icoBtn" data-a="menu" aria-label="menu">${IC.menu}</button></div></div>
@@ -662,13 +698,14 @@ function vHome() {
   ${chHTML}
   <button type="button" id="rewardBtn" style="display:block;width:100%;margin-top:12px;padding:13px;border-radius:14px;background:var(--yel);color:#1b1d22;font-weight:800">🎁 ফ্রি প্রিমিয়াম প্যাক আনলক করুন</button>
   <div class="meadow"><div class="grass"></div><div class="bob" style="position:absolute;right:20px;bottom:10px">${owl(studying ? 'read' : 'sleep', 70)}</div></div>
-  <div class="card"><div class="sec"><b>${L('Friends', 'বন্ধুরা')}</b><span class="small mut">${L('Today', 'আজ')}: ${fmtDur(secOnDay(todayKey()))}</span></div>${reqHTML}${frHTML}</div></div>`;
+  <div class="card"><div class="sec"><b>${L('Friends', 'বন্ধুরা')}</b><span class="small mut">${L('Today', 'আজ')}: ${fmtDur(secOnDay(todayKey()))}</span></div>${reqHTML}${staleNote}${frHTML}</div></div>`;
 }
 async function fetchFriends() {
-  if (!S.token) { await ensureRegistered(); }
-  try { const j = await api('GET', '/api/friends?day=' + todayKey()); friendsCache = j.friends; } catch (e) { if (friendsCache == null) friendsCache = []; }
+  if (!S.token) { await reauth(); }
+  try { const j = await api('GET', '/api/friends?day=' + todayKey()); friendsCache = j.friends; friendsFail = false; try { localStorage.setItem(FKEY, JSON.stringify(friendsCache)); } catch (e) {} } catch (e) { friendsFail = true; }
   try { const r = await api('GET', '/api/friends/requests'); reqCache = r.requests || []; } catch (e) {}
-  if (V.screen === 'main' && V.tab === 'home' && !T) { const sc = $('.scroll'); const y = sc ? sc.scrollTop : 0; app.innerHTML = vMain(); const n = $('.scroll'); if (n) n.scrollTop = y; }
+  const sheetOpen = sheetsEl && sheetsEl.children.length; /* শীট/মেনু খোলা থাকলে পেজ বদলে ওটা মুছে ফেলা যাবে না */
+  if (V.screen === 'main' && V.tab === 'home' && !T && !sheetOpen) { const sc = $('.scroll'); const y = sc ? sc.scrollTop : 0; const tt = $$('.toast'); app.innerHTML = vMain(); sheetsEl = null; tt.forEach(t => app.appendChild(t)); const n = $('.scroll'); if (n) n.scrollTop = y; }
 }
 async function fetchMembers() {
   try { membersCache = await api('GET', '/api/studying'); } catch (e) { return; }
@@ -814,13 +851,14 @@ function runToggle() {
     if ('Notification' in window && Notification.permission === 'default') { try { Notification.requestPermission(); } catch (e) {} }
     ensureAudio();
   }
+  persistTimer();
   mountTimerScreen();
 }
 function finishTimer(auto) {
   if (!T) return; const el = elapsedMs() ; const full = T.mode === 'timer' ? Math.min(el, T.setMin * 60000) : el; const sec = Math.round(full / 1000);
   const wasBreak = T.isBreak, name = T.name, sid = T.sid, color = T.color, start = T.session || Date.now() - el;
   clearTimeout(T.endT); clearInterval(T.tick); clearInterval(T.hb); lockScreen(false); stopAmbient(); document.title = 'StudyNest – ফোকাস স্টাডি টাইমার';
-  T = null; $('#tscreen') && $('#tscreen').remove();
+  T = null; persistTimer(); $('#tscreen') && $('#tscreen').remove();
   let msg;
   if (!wasBreak && sec >= 30) { S.logs.push({ id: uid(), sid, name, color, start, sec }); save(); msg = L('Saved: ', 'সেভ হয়েছে: ') + name + ' ' + fmtDur(sec); }
   else if (wasBreak) msg = L('Break is over!', 'বিরতি শেষ!'); else msg = L('Too short to save (under 30s).', '৩০ সেকেন্ডের কম, তাই সেভ হয়নি।');
@@ -910,7 +948,7 @@ const A = {
      <li>${L('My page shows charts, to-dos, countdowns and your time log.', 'আমার পেজে চার্ট, টু-ডু, কাউন্টডাউন ও টাইম লগ দেখা যায়।')}</li>
      <li>${L('Home lets you set a challenge and see friends studying. Add friends by their ID or mobile number — they become friends once they accept.', 'হোমে চ্যালেঞ্জ সেট করা যায় ও বন্ধুদের দেখা যায়। বন্ধুর ID বা মোবাইল নাম্বার দিয়ে অনুরোধ পাঠান — সে গ্রহণ করলেই বন্ধু হবেন।')}</li></ol><button class="btn y" data-a="closeSheet">${L('Got it', 'বুঝেছি')}</button>`);
   },
-  about() { closeAllSheets(); openSheet(`<h3>${L('About ads', 'বিজ্ঞাপন সম্পর্কে')}</h3><p style="line-height:1.7">${L('StudyNest has no ads and does not sell your data.', 'StudyNest-এ কোনো বিজ্ঞাপন নেই এবং আপনার ডেটা বিক্রি করা হয় না।')}</p><button class="btn y" data-a="closeSheet">${L('OK', 'ঠিক আছে')}</button>`); },
+  about() { closeAllSheets(); openSheet(`<h3>${L('About ads', 'বিজ্ঞাপন সম্পর্কে')}</h3><p style="line-height:1.7">${L('StudyNest is supported by ads. You can watch an ad to unlock the free premium pack (Home tab or menu), and our ad partner may show ads. We never sell your study data.', 'StudyNest বিজ্ঞাপনে চলে। "ফ্রি প্রিমিয়াম প্যাক" আনলক করতে (হোম ট্যাব বা মেনু থেকে) বিজ্ঞাপন দেখতে পারেন, আর আমাদের বিজ্ঞাপন পার্টনার বিজ্ঞাপন দেখাতে পারে। আপনার পড়ার ডেটা আমরা কখনো বিক্রি করি না।')}</p><button class="btn y" data-a="closeSheet">${L('OK', 'ঠিক আছে')}</button>`); },
   legal(el) {
     const k = el.dataset.k; closeAllSheets();
     const txt = {
@@ -962,7 +1000,7 @@ const A = {
   delChallenge() { confirmSheet(L('Remove the challenge?', 'চ্যালেঞ্জটি সরাবেন?'), L('Remove', 'সরান'), () => { S.challenge = null; save(); render(); }); },
   /* বন্ধু */
   async addFriend() {
-    closeAllSheets(); if (!S.token) await ensureRegistered();
+    closeAllSheets(); if (!S.token) await reauth();
     if (!S.phoneOk) { const ok = await ensurePhone(); if (!ok) return; } /* ফোন ভেরিফিকেশন — শুধু প্রথমবার */
     const el = openSheet(`<h3>${L('Add friend', 'বন্ধু যোগ করুন')}</h3><p class="mut small" style="text-align:center;margin:0">${L('Your ID', 'আপনার ID')}</p>
      <div style="text-align:center;font-size:34px;font-weight:800;letter-spacing:6px;margin:8px 0">${esc(S.code || '------')}</div>
@@ -1018,18 +1056,24 @@ const A = {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(copy, null, 1)], { type: 'application/json' })); a.download = 'studynest-backup-' + todayKey() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   },
   importData() { importFile(); },
-  async syncNow() { toast(L('Syncing…', 'সিঙ্ক হচ্ছে…')); await pushCloud(); toast(L('Backed up to cloud', 'ক্লাউডে ব্যাকআপ হয়েছে')); },
+  async syncNow() { toast(L('Syncing…', 'সিঙ্ক হচ্ছে…')); const ok = await pushCloud(); toast(ok ? L('Backed up to cloud', 'ক্লাউডে ব্যাকআপ হয়েছে') : L('Backup failed — check your internet', 'ব্যাকআপ হয়নি — ইন্টারনেট দেখুন')); },
   signOut() {
     confirmSheet(L('Sign out and clear data on this device?', 'সাইন-আউট করে এই ডিভাইসের ডেটা মুছবেন?'), L('Sign out', 'সাইন-আউট'), async () => {
-      if (S.google) await pushCloud(); localStorage.removeItem(KEY); S = defState(); LANG = 'bn'; applyTheme(); friendsCache = null; go({ screen: 'welcome' });
+      if (S.google && S.dirty) {
+        const ok = await pushCloud();
+        if (!ok) { confirmSheet(L('Cloud backup failed (no internet?). Signing out will erase data on this device that is not backed up. Sign out anyway?', 'ক্লাউডে ব্যাকআপ হয়নি (ইন্টারনেট নেই?)। এখন সাইন-আউট করলে এই ডিভাইসের ব্যাকআপ-না-হওয়া ডেটা হারাবে। তবু সাইন-আউট করবেন?'), L('Sign out anyway', 'তবু সাইন-আউট'), wipeDevice); return; }
+      }
+      wipeDevice();
     });
   },
   deleteAccount() {
     confirmSheet(L('Delete your account and all data permanently?', 'অ্যাকাউন্ট ও সব ডেটা চিরতরে মুছবেন?'), L('Delete', 'মুছুন'), async () => {
-      try { await api('POST', '/api/delete-account', {}); } catch (e) {} localStorage.removeItem(KEY); S = defState(); LANG = 'bn'; applyTheme(); friendsCache = null; go({ screen: 'welcome' });
+      if (S.token) { try { await api('POST', '/api/delete-account', {}); } catch (e) { if (e.status !== 401) { toast(L('Could not reach the server. Connect to the internet and try again.', 'সার্ভারে পৌঁছানো যায়নি। ইন্টারনেট চালু করে আবার চেষ্টা করুন।')); return; } } }
+      wipeDevice();
     });
   }
 };
+function wipeDevice() { try { localStorage.removeItem(KEY); localStorage.removeItem(TKEY); localStorage.removeItem(FKEY); } catch (e) {} S = defState(); LANG = 'bn'; applyTheme(); friendsCache = null; reqCache = []; go({ screen: 'welcome' }); }
 function keepScroll() { /* রেন্ডারের পরে স্ক্রল ঠিক রাখা সম্ভব না হলে অন্তত উপরে না যাক */ }
 
 /* ---------- সাবজেক্ট শীট ---------- */
@@ -1124,7 +1168,7 @@ function importFile() {
     const f = inp.files[0]; if (!f) return;
     try {
       const j = JSON.parse(await f.text()); if (!j || !Array.isArray(j.logs) || !Array.isArray(j.subjects)) throw 0;
-      const keep = { token: S.token, userId: S.userId, code: S.code };
+      const keep = { token: S.token, userId: S.userId, code: S.code, google: S.google, email: S.email, phoneOk: S.phoneOk };
       S = Object.assign(defState(), j, keep); S.onboarded = true; LANG = S.lang || 'bn'; applyTheme(); save(); await ensureRegistered(); pushProfile(); closeAllSheets(); toast(L('Data restored', 'ডেটা ফিরে এসেছে')); go({ screen: 'main', tab: 'timer' });
     } catch (e) { toast(L('Invalid backup file', 'ব্যাকআপ ফাইলটি সঠিক নয়')); }
   };
@@ -1145,10 +1189,48 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { if
 window.addEventListener('pagehide', () => { if (T && T.running && S.token) { try { navigator.sendBeacon('/api/presence', new Blob([JSON.stringify({ token: S.token, studying: false })], { type: 'application/json' })); } catch (e) {} } });
 
 /* ---------- শুরু ---------- */
+/* ---------- চলমান টাইমার সেভ/ফিরিয়ে আনা (অ্যাপ বন্ধ বা কিল হলেও সেশন হারাবে না) ---------- */
+const TKEY = 'studynest.timer';
+function persistTimer() {
+  try {
+    if (T && !T.isBreak && (T.running || T.acc > 0)) localStorage.setItem(TKEY, JSON.stringify({ sid: T.sid, name: T.name, color: T.color, mode: T.mode, setMin: T.setMin, running: T.running, acc: T.acc, t0: T.t0, session: T.session, savedAt: Date.now() }));
+    else localStorage.removeItem(TKEY);
+  } catch (e) {}
+}
+function restoreTimer() {
+  let d = null; try { d = JSON.parse(localStorage.getItem(TKEY) || 'null'); localStorage.removeItem(TKEY); } catch (e) {}
+  if (!d || T || Date.now() - d.savedAt > 12 * 3600000) return false;
+  const acc = Math.max(0, (d.acc || 0) + (d.running ? d.savedAt - d.t0 : 0)); if (acc < 1000) return false;
+  T = { sid: d.sid, name: d.name, color: d.color, isBreak: false, mode: d.mode === 'stopwatch' ? 'stopwatch' : 'timer', setMin: d.setMin || 25, running: false, acc, t0: 0, session: d.session || 0, tick: null, hb: null };
+  if (T.mode === 'timer' && acc >= T.setMin * 60000) { T.acc = T.setMin * 60000; finishTimer(false); return false; } /* সময় আগেই শেষ — সেভ করে দেওয়া */
+  return true;
+}
+setInterval(persistTimer, 5000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) persistTimer(); });
+window.addEventListener('pagehide', persistTimer);
+
+/* ---------- অফলাইন / অনলাইন ---------- */
+let offT = null;
+function showOffBar() { const b = $('#offBar'); if (!b) return; b.hidden = false; clearTimeout(offT); offT = setTimeout(() => { b.hidden = true; }, 4500); }
+window.addEventListener('offline', showOffBar);
+window.addEventListener('online', () => {
+  const b = $('#offBar'); if (b) b.hidden = true;
+  if (S.google) { if (S.dirty || !S.token) pushCloud(); }
+  if (V.screen === 'main') { fetchMembers(); if (V.tab === 'home') fetchFriends(); }
+});
+
 render();
 setTimeout(() => {
   if (V.screen !== 'splash') return;
-  if (S.onboarded && S.google) { V = { screen: 'main', tab: 'timer' }; ensureRegistered().then(ok => ok && pushProfile()); render(); }
+  if (S.onboarded && S.google) {
+    if (S.dirty === undefined) S.dirty = true;
+    V = { screen: 'main', tab: 'timer' };
+    const back = restoreTimer();
+    render();
+    if (back) toast(L('Your timer was restored (paused).', 'টাইমারটি পজ অবস্থায় ফিরিয়ে আনা হয়েছে।'));
+    if (!navigator.onLine) showOffBar();
+    else { (S.token ? Promise.resolve(true) : reauth()).then(ok => { if (ok) pushProfile(); }); if (S.dirty) pushCloud(); }
+  }
   else go({ screen: 'welcome' });
 }, 1300);
 </script>
@@ -1230,7 +1312,7 @@ setTimeout(() => {
     if(e.target.closest('#rewardBtn')){left=left||NEED;draw();$('rw').hidden=false}
   });
   $('rwClose').onclick=function(){$('rw').hidden=true};
-  $('rwAd').onclick=function(){running=true;awayAt=0;window.open(AD,'_blank','noopener')};
+  $('rwAd').onclick=function(){if(!navigator.onLine){draw('বিজ্ঞাপন দেখতে ইন্টারনেট লাগবে।');return}running=true;awayAt=0;window.open(AD,'_blank','noopener')};
   document.addEventListener('visibilitychange',function(){
     if(!running)return;
     if(document.hidden){awayAt=Date.now();return}
@@ -1240,6 +1322,7 @@ setTimeout(() => {
     else draw('আর '+Math.ceil(left/1000).toLocaleString('bn-BD')+' সেকেন্ড বাকি। আবার বিজ্ঞাপন খুলুন।');
   });
   window.__showAd=function(){
+    if(!navigator.onLine){if(window.toast)toast('বিজ্ঞাপন দেখতে ইন্টারনেট লাগবে');return}
     if(!open_()){left=left||NEED;running=true;awayAt=0;draw();$('rw').hidden=false}
     window.open(AD,'_blank','noopener');
   };
